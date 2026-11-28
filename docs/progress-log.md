@@ -45,3 +45,28 @@ canonical `labels.json` (gitignored), so the vocabulary was derived from a
 vocab from the C1 teacher model repo before any data-derived fallback.
 Full-corpus training (138k rows) running on the Space; gates re-evaluated
 automatically as nightly epochs converge.
+
+### Advisory 2026-11-28 - whole-system review + improvement priorities
+
+Full-system review verified live: the platform serves updated UK jobs daily
+(436 new in the latest collection), the product score API is key-gated and
+logging usage, and the student-model retrain is running on the full corpus
+after a label-vocabulary root-cause fix.
+
+Improvement priorities (next 3 weeks, part-time):
+
+1. Reliability first - kill cold-starts (keep-warm ping + ONNX export of the
+   scoring models), verify email deliverability (DMARC record), and top up the
+   AI verification budget so paying customers always get full RAG verdicts.
+2. Self-serve - an API-keys page with billing so customers sign up without
+   manual steps, plus a semantic cache and per-request cost tracking.
+3. Depth - saved searches with daily alerts and a small reranker so search
+   results feel relevant, not just fast.
+4. Distribution - SEO sector pages, the free published model as a funnel, and
+   shareable trust badges.
+
+Cost posture stays lean: serving is $0 on free CPU tiers, labeling trends to
+$0 as the student absorbs the teacher, and the only planned cash outlay is a
+small AI verification budget top-up.
+
+(The detailed spend figures live in the private implementation repo.)
