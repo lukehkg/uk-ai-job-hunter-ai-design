@@ -1,0 +1,47 @@
+# Progress log — most recent milestones
+
+> Feeds the daily status email (`log-mailer`). Newest last. Updated on each
+> major milestone; the authoritative log lives in the private implementation
+> repo's `docs/uk-job-hunter-redesign/PROGRESS.md`.
+
+### 21 · Daily status email live (2026-11-27)
+
+log-mailer Worker deployed: consolidated system summary emailed twice daily
+(09:05 / 21:05 UTC) from logs@ai-daily.uk — Space health, jobs dataset,
+visitor traffic, AI gates, OpenRouter spend, raw access-log attachment.
+Secrets and manual trigger in place; first email delivered.
+
+### 22 · Product API live-verified (2026-11-28)
+
+`/api/v1/product/score` shipped on the production Space: API-key auth (401 on
+bad key), per-key daily quota (429), hashed-key usage logs, self-service usage
+endpoint. OpenRouter key rotated (the Space secret was 401-ing every teacher
+call). Backend suite 322 passed.
+
+### 23 · RapidAPI listing pack ready (2026-11-28)
+
+Step 2 of the product plan: complete copy-paste listing pack (description,
+request/response examples, four pricing tiers FREE/$9/$29/$99, publishing
+steps, hub-key-to-upstream-key mapping). Owner blocker documented: OpenRouter
+credits at 86.9% trip the quota guard.
+
+### 24 · Consolidated daily notice v2 (2026-11-28)
+
+log-mailer v2: the email is now the ONE daily notice — product API usage,
+AI training gates (student vs teacher), OpenRouter spend, live GLM teacher
+probe added as sections. Per-section error logging; deploy verified.
+
+### 25 · Daily System Status Email workflow (2026-11-28)
+
+GitHub Action `daily-system-email.yml`: daily 09:10 UTC trigger of the
+log-mailer + the same tables published as the job's step summary. Needs the
+`TRIGGER_KEY` secret; red X in Actions = email did not go out.
+
+### 26 · Student-model root cause found + fixed (2026-11-28)
+
+F1-macro collapse (0.0065) root-caused: the in-Space training ran without the
+canonical `labels.json` (gitignored), so the vocabulary was derived from a
+12k-row sample. Fix shipped: the trainer now fetches the canonical 276-skill
+vocab from the C1 teacher model repo before any data-derived fallback.
+Full-corpus training (138k rows) running on the Space; gates re-evaluated
+automatically as nightly epochs converge.
