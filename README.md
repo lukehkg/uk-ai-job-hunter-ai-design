@@ -114,30 +114,15 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| 🗄 Jobs in the full database | **10,341** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **436** |
+| ⚠️ Live refresh | catalog feed temporarily unavailable — job counts below are the last published snapshot |
+| 🗄 Jobs in the full database | **10,728** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **357** |
 | 🏷 Sectors tracked | 8 |
-| 🕒 Data last refreshed | 2026-11-28 |
-| ♻️ Collection pipeline | healthy — last batch 0.8 h ago |
+| 🔴 Collection pipeline | unreachable |
 
 | 🧠 AI training corpus | 128,627 gated rows · 12.9× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
-
-
-**UK job market — live by sector**
-
-| Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
-|---|---:|---:|---:|---:|---|
-| Tech & IT | 251 | ▲ +250 (+25000%) | ▲ +249 (+12450%) | £50,000 | Deliveroo, Kraken, JPMorganChase |
-| Sales & Marketing | 30 | ▲ +29 (+2900%) | ▲ +24 (+400%) | £50,000 | Deliveroo, Privateequityinsights, Samsara |
-| Finance & Accounting | 25 | ▲ +20 (+400%) | ▲ +20 (+400%) | — | Deliveroo, Tide, Quantum |
-| Warehouse & Logistics | 4 | ▲ +3 (+300%) | ▲ +3 (+300%) | — | Pragma, Gamma Telecom, endava |
-| Admin & HR | 2 | ▲ +2 (+200%) | ＝ +0 (+0%) | — | Cohere, Wordsmith |
-| Hospitality & Catering | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | Deliveroo |
-| Industrial & Manufacturing | 1 | ▲ +1 (+100%) | ＝ +0 (+0%) | — | Hims And Hers |
-| Other | 122 | ▲ +98 (+408%) | ▲ +98 (+408%) | £75,000 | Privateequityinsights, Flock, capco |
-| **All sectors** | **436** | — | — | — | — |
-| *Snapshot* | *2026-11-28 16:06 UTC — auto-updates daily ~07:00 UTC* |
+| *Snapshot* | *2026-11-29 16:10 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 > Job counts come from the production catalog API of
