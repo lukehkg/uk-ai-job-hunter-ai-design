@@ -114,15 +114,32 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| ⚠️ Live refresh | catalog feed temporarily unavailable — job counts below are the last published snapshot |
-| 🗄 Jobs in the full database | **10,728** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **357** |
-| 🏷 Sectors tracked | 8 |
-| 🔴 Collection pipeline | unreachable |
+| 🗄 Jobs in the full database | **10,114** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **359** |
+| 🏷 Sectors tracked | 10 |
+| 🕒 Data last refreshed | 2026-11-29 |
+| ♻️ Collection pipeline | healthy — last batch 22.8 h ago |
 
 | 🧠 AI training corpus | 128,627 gated rows · 12.9× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
-| *Snapshot* | *2026-11-29 16:10 UTC — auto-updates daily ~07:00 UTC* |
+
+
+**UK job market — live by sector**
+
+| Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
+|---|---:|---:|---:|---:|---|
+| Tech & IT | 262 | ▲ +251 (+2282%) | ▲ +262 (+26200%) | £50,000 | Tesco, JPMorganChase, Google |
+| Sales & Marketing | 11 | ▲ +6 (+120%) | ▲ +11 (+1100%) | £53,000 | Street Group, PARK HOME CLAIM LIMITED, BAE Systems |
+| Finance & Accounting | 9 | ▲ +3 (+50%) | ▲ +9 (+900%) | — | Plaid, Rippling, Wise |
+| Warehouse & Logistics | 3 | ▲ +3 (+300%) | ▲ +3 (+300%) | — | Pragma, Gamma Telecom, endava |
+| Admin & HR | 1 | ＝ +0 (+0%) | ▲ +1 (+100%) | — | Cohere |
+| Engineering (non-IT) | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | Lumai |
+| Industrial & Manufacturing | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | £180,000 | Google |
+| Hospitality & Catering | 0 | ▼ -2 (-100%) | ＝ +0 (+0%) | — | — |
+| Retail & Customer Service | 0 | ▼ -1 (-100%) | ＝ +0 (+0%) | — | — |
+| Other | 71 | ▲ +51 (+255%) | ▲ +70 (+7000%) | £65,140 | Spruce, databricks, wppmedia |
+| **All sectors** | **359** | — | — | — | — |
+| *Snapshot* | *2026-11-30 20:08 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 > Job counts come from the production catalog API of
