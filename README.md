@@ -114,11 +114,11 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| 🗄 Jobs in the full database | **10,114** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **359** |
-| 🏷 Sectors tracked | 10 |
-| 🕒 Data last refreshed | 2026-11-29 |
-| ♻️ Collection pipeline | healthy — last batch 22.8 h ago |
+| 🗄 Jobs in the full database | **10,390** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **288** |
+| 🏷 Sectors tracked | 7 |
+| 🕒 Data last refreshed | 2026-12-01 |
+| ♻️ Collection pipeline | healthy — last batch 10.0 h ago |
 
 | 🧠 AI training corpus | 128,627 gated rows · 12.9× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
@@ -128,18 +128,15 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 
 | Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
 |---|---:|---:|---:|---:|---|
-| Tech & IT | 262 | ▲ +251 (+2282%) | ▲ +262 (+26200%) | £50,000 | Tesco, JPMorganChase, Google |
-| Sales & Marketing | 11 | ▲ +6 (+120%) | ▲ +11 (+1100%) | £53,000 | Street Group, PARK HOME CLAIM LIMITED, BAE Systems |
-| Finance & Accounting | 9 | ▲ +3 (+50%) | ▲ +9 (+900%) | — | Plaid, Rippling, Wise |
-| Warehouse & Logistics | 3 | ▲ +3 (+300%) | ▲ +3 (+300%) | — | Pragma, Gamma Telecom, endava |
-| Admin & HR | 1 | ＝ +0 (+0%) | ▲ +1 (+100%) | — | Cohere |
-| Engineering (non-IT) | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | Lumai |
-| Industrial & Manufacturing | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | £180,000 | Google |
-| Hospitality & Catering | 0 | ▼ -2 (-100%) | ＝ +0 (+0%) | — | — |
-| Retail & Customer Service | 0 | ▼ -1 (-100%) | ＝ +0 (+0%) | — | — |
-| Other | 71 | ▲ +51 (+255%) | ▲ +70 (+7000%) | £65,140 | Spruce, databricks, wppmedia |
-| **All sectors** | **359** | — | — | — | — |
-| *Snapshot* | *2026-11-30 20:08 UTC — auto-updates daily ~07:00 UTC* |
+| Tech & IT | 125 | ▲ +107 (+594%) | ▲ +125 (+12500%) | £57,130 | Wayve, Tide, anthropic |
+| Finance & Accounting | 10 | ▼ -2 (-17%) | ▲ +6 (+150%) | — | Tide, saucelabs, shifttechnology |
+| Industrial & Manufacturing | 3 | ▲ +2 (+200%) | ▲ +3 (+300%) | — | Meta, Butternutbox, Lilt Corporate |
+| Warehouse & Logistics | 3 | ▲ +1 (+50%) | ▲ +2 (+200%) | — | Butternutbox, Deliveroo |
+| Sales & Marketing | 3 | ▼ -8 (-73%) | ▲ +2 (+200%) | — | Kernel, Cuspai, e.l.f. Beauty |
+| Healthcare | 2 | ▲ +1 (+100%) | ▲ +2 (+200%) | — | John Snow Labs, Singu |
+| Other | 142 | ▲ +29 (+26%) | ▲ +122 (+610%) | £67,000 | anthropic, Linux Recruit, Wayve |
+| **All sectors** | **288** | — | — | — | — |
+| *Snapshot* | *2026-12-02 04:16 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 > Job counts come from the production catalog API of
