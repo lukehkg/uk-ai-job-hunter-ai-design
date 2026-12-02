@@ -106,9 +106,9 @@ def build_table() -> str:
             "below are the last published snapshot |"
         )
         # Last published snapshot (keep in sync with monthly compaction notes)
-        lines.append("| 🗄 Jobs in the full database | **10,728** (UK-deduplicated) |")
-        lines.append("| 🆕 New jobs collected (latest day) | **357** |")
-        lines.append("| 🏷 Sectors tracked | 8 |")
+        lines.append("| 🗄 Jobs in the full database | **10,390** (UK-deduplicated) |")
+        lines.append("| 🆕 New jobs collected (latest day) | **288** |")
+        lines.append("| 🏷 Sectors tracked | 7 |")
 
     # --- Collection freshness (is the pipeline still running?) ---
     status, health = _get("/api/v1/healthz")
@@ -125,7 +125,7 @@ def build_table() -> str:
     # --- AI training data + scam-detection coverage (static, updated at
     #     compaction milestones; see docs/02-data-flow.md for the numbers) ---
     lines.append("")
-    lines.append("| 🧠 AI training corpus | 128,627 gated rows · 12.9× the 10k minimum |")
+    lines.append("| 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |")
     lines.append(
         "| 🛡 Scam screening | every listing passes rule + duplicate screening; "
         "RAG trust scoring live, labels accumulating toward student distillation |"

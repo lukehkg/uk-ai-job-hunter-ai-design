@@ -6,7 +6,7 @@ Help UK job seekers find real, safe job listings — without being flooded by sc
 
 ## What the system does (high-level story)
 
-1. **Collect** — Every day (about 06:00 UTC) the system pulls fresh job postings from a few commercial APIs, a web scraper, and public ATS feeds (Greenhouse, Lever, Ashby, Workable, SmartRecruiters). Roughly 2 000–3 000 raw rows land each day.
+1. **Collect** — Every collection run (currently every 2 days, 02:37 UTC) the system pulls fresh job postings from a few commercial APIs, a web scraper, and public ATS feeds (multiple boards). Each run adds roughly 260–360 new deduplicated UK listings.
 
 2. **Dedupe & screen** — Exact duplicates are dropped. Then a cheap AI model checks if two postings are essentially the same (cosine similarity ≥ 0.88). A UK‑location filter removes about 16 % that aren’t UK‑focused. Each row is run through a risk screen that flags ghost jobs, spam, and resume‑harvest patterns. Personal emails and phone numbers are scrubbed and replaced with placeholders (`[email]`, `[phone]`) **before** anything is stored.
 
@@ -57,7 +57,7 @@ The key point: **the LLM never guesses from memory**; it always reasons from ret
 | Tier | Model | Cost per full run | What it does |
 |------|-------|-------------------|--------------|
 | 1 | Local DistilBERT (CPU batch) | $0 | Labels ~100 % of jobs; only unsure slices continue |
-| 2 | Teacher LLM (frontier, gateway) | ~$2 | Verifies the uncertain slice; returns 5 flags + score + evidence |
+| 2 | Teacher LLM (Z.ai GLM, plan quota) | ≈$0 marginal | Verifies the uncertain slice; returns 5 flags + score + evidence |
 | 3 | Student DistilBERT (67 M) | $0 (Pro credits) | Retrains on verified labels; promotes if it beats teacher agreement |
 
 **Total to a self‑improving system: about $2.50** — compared with ~$13 if the full corpus were labelled with a large model from the start.
@@ -76,7 +76,7 @@ The key point: **the LLM never guesses from memory**; it always reasons from ret
 - You land on a clean page with job listings, sector tags, and a **trust badge** on each card.
 - The badge tells you “this job has been checked — here’s why it’s safe (or not)”.
 - Behind the scenes the system learns from real job data, gets a little smarter each day, and keeps your personal data private by design.
-- The whole AI pipeline costs roughly the price of a cup of coffee (~$2.50) to make the system noticeably better over time.
+- The AI labeling loop runs inside an existing plan subscription — the system gets noticeably smarter every night at ≈$0 marginal cost.
 
 ---
 *Related docs: `docs/01-system-diagram.md` (high‑level architecture diagram) · `docs/02-data-flow.md` (byte‑by‑byte flow) · `docs/03-solution-architecture.md` (layered architecture) · `docs/teacher-student-loop.md` (AI‑learning economics).*

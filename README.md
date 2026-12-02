@@ -34,7 +34,7 @@ teacher cascade, append-only shards — are documented here in full.
 | Scam/ghost/spam rule screening | **$0** | built into the pipeline |
 | RAG trust scorer (retrieval + teacher prompts) | **$0** to run the retrieval | ~3–5 days to build |
 | Teacher verification pilot (100 jobs) | **~$0.01** | 1 day |
-| Full low-confidence re-label (10–20% of ~470k rows) | **~$2** | 1–2 days |
+| Teacher labeling (daily increments, Z.ai plan quota) | **$0 marginal** | continuous |
 | Inference endpoint (avoided — replaced by local batch) | $0 (saved ~$0.10–0.30/h) | — |
 | **Total build: ~3 months solo, part-time, ~1,600 commits** | **≈ $30 all-in** | breakdown below |
 
@@ -103,7 +103,8 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | Read | If you want to know… |
 |---|---|
 | [`docs/scam-detection.md`](docs/scam-detection.md) | ⭐ **How the scam/fake-job detection actually works** — 4 layers, RAG retrieval design, strict-JSON verdicts |
-| [`docs/teacher-student-loop.md`](docs/teacher-student-loop.md) | How the AI keeps getting better for ~$2.50 — the tiered teacher→student cascade |
+| [`docs/core-summary.md`](docs/core-summary.md) | ⭐ **One-page summary of the whole AI system** — RAG, teacher→student, data handling, MCP |
+| [`docs/teacher-student-loop.md`](docs/teacher-student-loop.md) | How the AI keeps getting better at ≈$0 marginal cost — the tiered teacher→student cascade |
 | [`models/model-card-c1-jobtag.md`](models/model-card-c1-jobtag.md) | The tag classifier: F1 0.888 vs 0.575 baseline, 276 labels |
 | [`models/model-card-trust-scorer.md`](models/model-card-trust-scorer.md) | The trust scorer: 5 flags, 0–100 score, evidence citations |
 | [`docs/01-system-diagram.md`](docs/01-system-diagram.md) · [`02-data-flow.md`](docs/02-data-flow.md) · [`03-solution-architecture.md`](docs/03-solution-architecture.md) | The full system, layer by layer |

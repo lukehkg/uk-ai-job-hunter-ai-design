@@ -21,7 +21,7 @@ job text ──► embed (all-mpnet) ──────────────�
      │                                        │
      ├─► FTS5/BM25 corpus retrieve            ├──► RAG context block
      │   (title-prefix ladder 4→3→2→1 words,  │
-     │    12,780-job corpus)                  │
+     │    10,390-job corpus)                  │
      ├─► vector duplicate search (cosine) ────┘
      ▼
 teacher LLM (strict JSON, scoped system prompt)
@@ -36,12 +36,11 @@ Design rules baked into the system prompt:
 - High salary alone is never scam evidence (UK tech legitimately pays 60–120k).
 - When in doubt, do not flag — false accusations are worse than a missed flag.
 
-## Teacher cascade (2026-11-22)
+## Teacher cascade (2026-12-01)
 
-- **Tier 2 first:** a frontier-class LLM served through an OpenAI-compatible
-  gateway API (vendor deliberately unnamed) when the teacher flag is on
-  (one call per scoring request, structured JSON output, quota-guarded at 80%
-  gateway-credit use).
+- **Tier 2 always-on:** Z.ai GLM-5.3-flash primary (plan quota), OpenRouter
+   backup (quota-guarded at 95% gateway-credit use) — one structured JSON call
+   per scoring request.
 - **Fallbacks:** legacy open-source pool → deterministic keyword scorer —
   every failure degrades to a safe default instead of erroring.
 

@@ -12,9 +12,8 @@ first:
 Tier 1   Local DistilBERT batch inference        $0   labels ~100% of jobs
               │ only the LOW-CONFIDENCE slice (~10–20%) continues
               ▼
-Tier 2   Frontier-class LLM teacher            ~$2 per full low-conf pass
-         (served via an OpenAI-compatible
-          gateway API; vendor unnamed)
+Tier 2   GLM teacher (Z.ai primary,           ≈$0 marginal — plan quota
+         OpenRouter backup; quota-guarded)
          one structured-output call per job:
            { tags[≤5], is_scam, is_agency, confidence }
               │ quota guard: abort if >80% of gateway credits used
@@ -66,19 +65,21 @@ fresh job would get.
 |---|---|---|
 | Tier-1 labelling (local CPU batch) | $0 | runs inside the nightly compaction |
 | 100-job pilot (teacher vs cheap-model agreement) | ~$0.01 | 1 day |
-| Full low-confidence re-label (~470k-row corpus, 10–20% slice) | ~$2 | 1–2 days |
+| Teacher labeling of daily increments | plan subscription (≈$0 marginal) | continuous |
 | Student retrain + automatic promotion evaluation | $0 (Pro credits) | nightly check |
-| **Total to a self-improving system** | **~$2.50** | **~5–6 working days** |
+| **Total to a self-improving system** | **≈$30 build all-in; labeling now runs on plan quota** | ongoing |
 
 For comparison: labelling the full corpus with a large model was quoted at
 ~282M tokens (~$13) and would blow the token budget for ~90% of the same
 benefit. Tiering is the whole point.
 
-## Current status (2026-11-22)
+## Current status (2026-12-01)
 
 - Tier 1: live and verified inside nightly compaction (weights load, tags produced, $0).
-- Tier 2: implemented behind a feature flag, quota-guarded, with an offline
-  test suite covering the cascade contract.
-- Tier 3: student trained once (F1 0.888 vs 0.575 baseline); retrain on
-  Tier-2-verified labels is the next milestone, with promotion gated on
-  beating teacher agreement on held-out data.
+- Tier 2: LIVE via Z.ai primary (glm-5.3-flash @ low effort, plan quota)
+   with an OpenRouter backup. A trailing-whitespace key bug that silently
+   routed every call to the backup was found via runtime logs and fixed on
+   2026-12-01 (zero fallback warnings since).
+- Tier 3: v1 trained (F1 0.888 vs 0.575 baseline); v2 trains nightly on the
+   185k-row corpus with the canonical vocabulary (the F1-collapse vocab bug is
+   fixed), promotion gated on beating teacher agreement on held-out data.

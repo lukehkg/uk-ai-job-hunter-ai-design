@@ -9,21 +9,25 @@
 | Append-only training shards → nightly compaction → grouped splits → Parquet | 69 daily shards; 128,627-row train split; 12.9× the 10k viability gate |
 | C1 tag classifier trained + promoted | F1 0.888 vs 0.575 baseline (see model card) |
 | RAG trust scorer live | 5 flags + 0–100 score, strict-JSON teacher |
+| Teacher live via Z.ai primary (plan quota) | whitespace-key bug found via runtime logs; zero fallback warnings post-fix (2026-12-01) |
+| Freshness watchdog + restart-after-collection | catalog self-heals; served data stayed current (2026-12-01) |
+| MCP server live (4 tools) + weekly design-repo updates | search/score/verify/stats with caps + TTL cache; Mondays |
 | Privacy enforced in code | fail-closed private-repo check on every upload; PII scrub across description/title/company |
 | Frontend tag rendering | teacher labels surface directly in the results UI |
 
 ## Next (in order)
 
-1. **Merge the Tier-2 cascade** (currently on a feature branch, feature-flag
-   off — the hot path is byte-identical until flipped).
-2. **100-job pilot** (~$0.01): measure Tier-1 vs Tier-2 agreement rate and
-   cost per job — the number that decides everything downstream.
+1. **Student v2 promotion** — nightly training on the 185k-row corpus with
+    the canonical vocabulary (the F1-collapse bug is fixed); the nightly
+    monitor evaluates `student_promotable` each epoch.
+2. **Phase 4.1 serving** — HF Inference Endpoint for the promoted student →
+    auto-labeling drops to ≈$0.
+3. **Product launch** — the score API is verified live (200, ~5 s verdicts);
+    remaining: serving-key decision + RapidAPI listing publication.
 3. **First low-confidence re-label** (~$2): the Tier-2 LLM teacher verifies
    the ~10–20% slice the cheap model was unsure about.
-4. **Student retrain on verified labels** → the nightly monitor evaluates
-   `student_promotable` → the student takes over the serving slot.
-5. **Phase B serving**: scale-to-zero inference endpoint for the student
-   (on-demand only, $0 when idle).
+4. **Phase B serving**: scale-to-zero inference endpoint for the student
+    (on-demand only, $0 when idle).
 
 ## Later
 

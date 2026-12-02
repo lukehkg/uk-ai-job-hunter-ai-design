@@ -1,6 +1,6 @@
 # 3 — Full Solution Architecture (current + planned evolution)
 
-Solid borders = built and live. Dashed borders = designed, not yet built (student model, RAG trust-score UI wiring, per-sector rebalance).
+Solid borders = built and live. Dashed borders = planned (S1 distillation finishing training, F9 assistant). Student v1 is trained (F1 0.888) and v2 trains nightly on the 185k-row corpus.
 
 ```mermaid
 flowchart TB
@@ -52,7 +52,7 @@ flowchart TB
     subgraph L6["Layer 6 — Ops (GitHub Actions)"]
         direction LR
         OPS1["ci.yml<br/>checks + deploy"]
-        OPS2["sync-jobs-oct26<br/>daily 06:00"]
+        OPS2["sync-jobs-oct26<br/>every 2 days 02:37 UTC"]
         OPS3["compact-dataset<br/>nightly · green"]
         OPS4["train-student<br/>manual dispatch only"]
     end
@@ -87,8 +87,8 @@ flowchart TB
 
 | Phase | What exists | What is dashed |
 |---|---|---|
-| **Now** | Full ingestion → dedupe → UK filter → data plane → serving. C1 classifier trained and promoted. Trust scorer live. | — |
-| **Next** (Step B/C) | Label accumulation in `trust_labels.jsonl` | S1 student distillation once ~1,000 labels accumulate |
+| **Now** | Full ingestion → dedupe → UK filter → data plane → serving. C1 trained (F1 0.888). Trust scorer live via Z.ai primary. Freshness watchdog + weekly design updates + MCP server live. | — |
+| **Next** (Step B/C) | Labels accumulate per collection (teacher-verified via Z.ai) | S1 distillation — v2 trains nightly on the 185k-row corpus; promotion when gates clear |
 | **Later** | — | F9 assistant (hosted LLM + RAG), per-sector collection rebalance, E1 embedder scale-up |
 
 ## The three model tracks (from the MODELS-README decision doc)
