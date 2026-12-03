@@ -168,9 +168,9 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | 🆕 New jobs collected (latest day) | **288** |
 | 🏷 Sectors tracked | 7 |
 | 🕒 Data last refreshed | 2026-12-01 |
-| ♻️ Collection pipeline | healthy — last batch 10.0 h ago |
+| ♻️ Collection pipeline | healthy — last batch 11.7 h ago |
 
-| 🧠 AI training corpus | 128,627 gated rows · 12.9× the 10k minimum |
+| 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
 
 
@@ -186,7 +186,7 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | Healthcare | 2 | ▲ +1 (+100%) | ▲ +2 (+200%) | — | John Snow Labs, Singu |
 | Other | 142 | ▲ +29 (+26%) | ▲ +122 (+610%) | £67,000 | anthropic, Linux Recruit, Wayve |
 | **All sectors** | **288** | — | — | — | — |
-| *Snapshot* | *2026-12-02 04:16 UTC — auto-updates daily ~07:00 UTC* |
+| *Snapshot* | *2026-12-03 08:54 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
