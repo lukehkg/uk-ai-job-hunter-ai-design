@@ -164,11 +164,11 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| 🗄 Jobs in the full database | **10,390** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **288** |
-| 🏷 Sectors tracked | 7 |
-| 🕒 Data last refreshed | 2026-12-01 |
-| ♻️ Collection pipeline | healthy — last batch 11.7 h ago |
+| 🗄 Jobs in the full database | **11,330** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **245** |
+| 🏷 Sectors tracked | 13 |
+| 🕒 Data last refreshed | 2026-12-04 |
+| ♻️ Collection pipeline | healthy — last batch 12.1 h ago |
 
 | 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
@@ -178,15 +178,21 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 
 | Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
 |---|---:|---:|---:|---:|---|
-| Tech & IT | 125 | ▲ +107 (+594%) | ▲ +125 (+12500%) | £57,130 | Wayve, Tide, anthropic |
-| Finance & Accounting | 10 | ▼ -2 (-17%) | ▲ +6 (+150%) | — | Tide, saucelabs, shifttechnology |
-| Industrial & Manufacturing | 3 | ▲ +2 (+200%) | ▲ +3 (+300%) | — | Meta, Butternutbox, Lilt Corporate |
-| Warehouse & Logistics | 3 | ▲ +1 (+50%) | ▲ +2 (+200%) | — | Butternutbox, Deliveroo |
-| Sales & Marketing | 3 | ▼ -8 (-73%) | ▲ +2 (+200%) | — | Kernel, Cuspai, e.l.f. Beauty |
-| Healthcare | 2 | ▲ +1 (+100%) | ▲ +2 (+200%) | — | John Snow Labs, Singu |
-| Other | 142 | ▲ +29 (+26%) | ▲ +122 (+610%) | £67,000 | anthropic, Linux Recruit, Wayve |
-| **All sectors** | **288** | — | — | — | — |
-| *Snapshot* | *2026-12-03 08:54 UTC — auto-updates daily ~07:00 UTC* |
+| Tech & IT | 76 | ▼ -325 (-81%) | ▲ +74 (+3700%) | £55,000 | Wayve, Speechmatics, UCL |
+| Finance & Accounting | 3 | ▼ -491 (-99%) | ▲ +2 (+200%) | — | Theknotworldwide, Accountsiq, Trainline |
+| Sales & Marketing | 2 | ▼ -515 (-100%) | ▲ +1 (+100%) | — | Amazon.com, Neara |
+| Warehouse & Logistics | 1 | ▼ -333 (-100%) | ▲ +1 (+100%) | — | National Grid |
+| Retail & Customer Service | 1 | ▼ -86 (-99%) | ▲ +1 (+100%) | £25,420 | Brave Path Clothing |
+| Industrial & Manufacturing | 1 | ▼ -371 (-100%) | ＝ +0 (+0%) | — | Dexory |
+| Admin & HR | 0 | ▼ -350 (-100%) | ＝ +0 (+0%) | — | — |
+| Construction & Trades | 0 | ▼ -239 (-100%) | ＝ +0 (+0%) | — | — |
+| Education | 0 | ▼ -411 (-100%) | ＝ +0 (+0%) | — | — |
+| Engineering (non-IT) | 0 | ▼ -127 (-100%) | ＝ +0 (+0%) | — | — |
+| Hospitality & Catering | 0 | ▼ -419 (-100%) | ＝ +0 (+0%) | — | — |
+| Healthcare | 0 | ▼ -73 (-100%) | ＝ +0 (+0%) | — | — |
+| Other | 161 | ▼ -5,310 (-97%) | ▲ +147 (+1050%) | £60,000 | Wayve, Linux Recruit, JPMorganChase |
+| **All sectors** | **245** | — | — | — | — |
+| *Snapshot* | *2026-12-04 15:48 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
