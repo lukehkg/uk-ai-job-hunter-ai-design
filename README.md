@@ -164,11 +164,11 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| 🗄 Jobs in the full database | **11,330** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **245** |
-| 🏷 Sectors tracked | 13 |
-| 🕒 Data last refreshed | 2026-12-04 |
-| ♻️ Collection pipeline | healthy — last batch 12.1 h ago |
+| 🗄 Jobs in the full database | **9,769** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **343** |
+| 🏷 Sectors tracked | 10 |
+| 🕒 Data last refreshed | 2026-12-05 |
+| ♻️ Collection pipeline | healthy — last batch 0.2 h ago |
 
 | 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
@@ -178,21 +178,18 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 
 | Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
 |---|---:|---:|---:|---:|---|
-| Tech & IT | 76 | ▼ -325 (-81%) | ▲ +74 (+3700%) | £55,000 | Wayve, Speechmatics, UCL |
-| Finance & Accounting | 3 | ▼ -491 (-99%) | ▲ +2 (+200%) | — | Theknotworldwide, Accountsiq, Trainline |
-| Sales & Marketing | 2 | ▼ -515 (-100%) | ▲ +1 (+100%) | — | Amazon.com, Neara |
-| Warehouse & Logistics | 1 | ▼ -333 (-100%) | ▲ +1 (+100%) | — | National Grid |
-| Retail & Customer Service | 1 | ▼ -86 (-99%) | ▲ +1 (+100%) | £25,420 | Brave Path Clothing |
-| Industrial & Manufacturing | 1 | ▼ -371 (-100%) | ＝ +0 (+0%) | — | Dexory |
-| Admin & HR | 0 | ▼ -350 (-100%) | ＝ +0 (+0%) | — | — |
-| Construction & Trades | 0 | ▼ -239 (-100%) | ＝ +0 (+0%) | — | — |
-| Education | 0 | ▼ -411 (-100%) | ＝ +0 (+0%) | — | — |
-| Engineering (non-IT) | 0 | ▼ -127 (-100%) | ＝ +0 (+0%) | — | — |
-| Hospitality & Catering | 0 | ▼ -419 (-100%) | ＝ +0 (+0%) | — | — |
-| Healthcare | 0 | ▼ -73 (-100%) | ＝ +0 (+0%) | — | — |
-| Other | 161 | ▼ -5,310 (-97%) | ▲ +147 (+1050%) | £60,000 | Wayve, Linux Recruit, JPMorganChase |
-| **All sectors** | **245** | — | — | — | — |
-| *Snapshot* | *2026-12-04 15:48 UTC — auto-updates daily ~07:00 UTC* |
+| Tech & IT | 119 | ▲ +85 (+250%) | ▲ +118 (+11800%) | £56,600 | JPMorganChase, Microsoft, Computershare |
+| Finance & Accounting | 11 | ▲ +9 (+450%) | ▲ +11 (+1100%) | — | databricks, Ixllearning, Ogilvy |
+| Sales & Marketing | 9 | ▲ +8 (+800%) | ▲ +9 (+900%) | — | dormakaba, Plaud, Flagstone |
+| Industrial & Manufacturing | 3 | ＝ +0 (+0%) | ▲ +3 (+300%) | — | ByteDance, Meta, Cambridge Aerospace |
+| Healthcare | 3 | ▲ +3 (+300%) | ▲ +3 (+300%) | — | Montu Uk |
+| Warehouse & Logistics | 2 | ▲ +2 (+200%) | ▲ +2 (+200%) | — | wppmedia |
+| Retail & Customer Service | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | dept |
+| Engineering (non-IT) | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | anthropic |
+| Admin & HR | 0 | ▼ -3 (-100%) | ＝ +0 (+0%) | — | — |
+| Other | 194 | ▲ +130 (+203%) | ▲ +194 (+19400%) | £65,875 | wppmedia, Ogilvy, Linux Recruit |
+| **All sectors** | **343** | — | — | — | — |
+| *Snapshot* | *2026-12-05 16:16 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
