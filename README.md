@@ -168,7 +168,7 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | 🆕 New jobs collected (latest day) | **343** |
 | 🏷 Sectors tracked | 10 |
 | 🕒 Data last refreshed | 2026-12-05 |
-| ♻️ Collection pipeline | healthy — last batch 0.2 h ago |
+| ♻️ Collection pipeline | healthy — last batch 24.2 h ago |
 
 | 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
@@ -189,7 +189,7 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | Admin & HR | 0 | ▼ -3 (-100%) | ＝ +0 (+0%) | — | — |
 | Other | 194 | ▲ +130 (+203%) | ▲ +194 (+19400%) | £65,875 | wppmedia, Ogilvy, Linux Recruit |
 | **All sectors** | **343** | — | — | — | — |
-| *Snapshot* | *2026-12-05 16:16 UTC — auto-updates daily ~07:00 UTC* |
+| *Snapshot* | *2026-12-06 16:17 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
