@@ -164,11 +164,11 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| 🗄 Jobs in the full database | **9,769** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **343** |
-| 🏷 Sectors tracked | 10 |
-| 🕒 Data last refreshed | 2026-12-05 |
-| ♻️ Collection pipeline | healthy — last batch 24.2 h ago |
+| 🗄 Jobs in the full database | **10,886** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **70** |
+| 🏷 Sectors tracked | 11 |
+| 🕒 Data last refreshed | 2026-12-07 |
+| ♻️ Collection pipeline | healthy — last batch 1.8 h ago |
 
 | 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
@@ -178,18 +178,19 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 
 | Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
 |---|---:|---:|---:|---:|---|
-| Tech & IT | 119 | ▲ +85 (+250%) | ▲ +118 (+11800%) | £56,600 | JPMorganChase, Microsoft, Computershare |
-| Finance & Accounting | 11 | ▲ +9 (+450%) | ▲ +11 (+1100%) | — | databricks, Ixllearning, Ogilvy |
-| Sales & Marketing | 9 | ▲ +8 (+800%) | ▲ +9 (+900%) | — | dormakaba, Plaud, Flagstone |
-| Industrial & Manufacturing | 3 | ＝ +0 (+0%) | ▲ +3 (+300%) | — | ByteDance, Meta, Cambridge Aerospace |
-| Healthcare | 3 | ▲ +3 (+300%) | ▲ +3 (+300%) | — | Montu Uk |
-| Warehouse & Logistics | 2 | ▲ +2 (+200%) | ▲ +2 (+200%) | — | wppmedia |
-| Retail & Customer Service | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | dept |
-| Engineering (non-IT) | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | anthropic |
-| Admin & HR | 0 | ▼ -3 (-100%) | ＝ +0 (+0%) | — | — |
-| Other | 194 | ▲ +130 (+203%) | ▲ +194 (+19400%) | £65,875 | wppmedia, Ogilvy, Linux Recruit |
-| **All sectors** | **343** | — | — | — | — |
-| *Snapshot* | *2026-12-06 16:17 UTC — auto-updates daily ~07:00 UTC* |
+| Tech & IT | 16 | ▼ -76 (-83%) | ▲ +14 (+700%) | £76,023 | 8th Light, Bjak, Gensler |
+| Finance & Accounting | 6 | ▼ -26 (-81%) | ▲ +4 (+200%) | — | Figma, LEGALFLY, Condukt |
+| Sales & Marketing | 5 | ▼ -17 (-77%) | ▲ +1 (+25%) | — | Deliveroo, Skin Analytics, Rettie And Co |
+| Warehouse & Logistics | 1 | ▼ -8 (-89%) | ▲ +1 (+100%) | — | National Grid |
+| Construction & Trades | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | Deliveroo |
+| Admin & HR | 0 | ▼ -4 (-100%) | ＝ +0 (+0%) | — | — |
+| Retail & Customer Service | 0 | ▼ -6 (-100%) | ＝ +0 (+0%) | — | — |
+| Healthcare | 0 | ▼ -6 (-100%) | ＝ +0 (+0%) | — | — |
+| Engineering (non-IT) | 0 | ▼ -1 (-100%) | ＝ +0 (+0%) | — | — |
+| Industrial & Manufacturing | 0 | ▼ -5 (-100%) | ＝ +0 (+0%) | — | — |
+| Other | 41 | ▼ -136 (-77%) | ▲ +25 (+156%) | £57,500 | Bjak, Jobgether, Capgemini |
+| **All sectors** | **70** | — | — | — | — |
+| *Snapshot* | *2026-12-07 20:41 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
