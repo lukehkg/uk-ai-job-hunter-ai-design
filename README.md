@@ -168,7 +168,7 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | 🆕 New jobs collected (latest day) | **70** |
 | 🏷 Sectors tracked | 11 |
 | 🕒 Data last refreshed | 2026-12-07 |
-| ♻️ Collection pipeline | healthy — last batch 1.8 h ago |
+| ♻️ Collection pipeline | healthy — last batch 4.5 h ago |
 
 | 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
@@ -190,7 +190,7 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 | Industrial & Manufacturing | 0 | ▼ -5 (-100%) | ＝ +0 (+0%) | — | — |
 | Other | 41 | ▼ -136 (-77%) | ▲ +25 (+156%) | £57,500 | Bjak, Jobgether, Capgemini |
 | **All sectors** | **70** | — | — | — | — |
-| *Snapshot* | *2026-12-07 20:41 UTC — auto-updates daily ~07:00 UTC* |
+| *Snapshot* | *2026-12-08 19:26 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
