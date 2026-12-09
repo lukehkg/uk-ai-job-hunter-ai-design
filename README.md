@@ -164,33 +164,15 @@ Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
 <!-- LIVE-STATUS:START -->
 | Jobs data | Value |
 |---|---|
-| 🗄 Jobs in the full database | **10,886** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **70** |
-| 🏷 Sectors tracked | 11 |
-| 🕒 Data last refreshed | 2026-12-07 |
-| ♻️ Collection pipeline | healthy — last batch 4.5 h ago |
+| ⚠️ Live refresh | catalog feed temporarily unavailable — job counts below are the last published snapshot |
+| 🗄 Jobs in the full database | **10,390** (UK-deduplicated) |
+| 🆕 New jobs collected (latest day) | **288** |
+| 🏷 Sectors tracked | 7 |
+| 🔴 Collection pipeline | unreachable |
 
 | 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
 | 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
-
-
-**UK job market — live by sector**
-
-| Sector | Jobs | 3-day | 7-day | Median £ | Top employers |
-|---|---:|---:|---:|---:|---|
-| Tech & IT | 16 | ▼ -76 (-83%) | ▲ +14 (+700%) | £76,023 | 8th Light, Bjak, Gensler |
-| Finance & Accounting | 6 | ▼ -26 (-81%) | ▲ +4 (+200%) | — | Figma, LEGALFLY, Condukt |
-| Sales & Marketing | 5 | ▼ -17 (-77%) | ▲ +1 (+25%) | — | Deliveroo, Skin Analytics, Rettie And Co |
-| Warehouse & Logistics | 1 | ▼ -8 (-89%) | ▲ +1 (+100%) | — | National Grid |
-| Construction & Trades | 1 | ▲ +1 (+100%) | ▲ +1 (+100%) | — | Deliveroo |
-| Admin & HR | 0 | ▼ -4 (-100%) | ＝ +0 (+0%) | — | — |
-| Retail & Customer Service | 0 | ▼ -6 (-100%) | ＝ +0 (+0%) | — | — |
-| Healthcare | 0 | ▼ -6 (-100%) | ＝ +0 (+0%) | — | — |
-| Engineering (non-IT) | 0 | ▼ -1 (-100%) | ＝ +0 (+0%) | — | — |
-| Industrial & Manufacturing | 0 | ▼ -5 (-100%) | ＝ +0 (+0%) | — | — |
-| Other | 41 | ▼ -136 (-77%) | ▲ +25 (+156%) | £57,500 | Bjak, Jobgether, Capgemini |
-| **All sectors** | **70** | — | — | — | — |
-| *Snapshot* | *2026-12-08 19:26 UTC — auto-updates daily ~07:00 UTC* |
+| *Snapshot* | *2026-12-09 22:16 UTC — auto-updates daily ~07:00 UTC* |
 <!-- LIVE-STATUS:END -->
 
 
