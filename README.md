@@ -1,191 +1,73 @@
-# How I built an AI that detects scam, ghost & fake jobs — the full design
+# UK AI Job Hunter — AI trust & matching for UK jobs
 
-> A public build log + design doc for **UK AI Job Hunter**: a self-improving
-> job-search platform that started as a simple job board and grew a complete
-> AI layer — labeling, deduplication, evidence-cited trust scoring, and a
-> teacher→student learning loop. This repo shares how it was designed, what
-> was built, how long it took, and the lessons learned — no source code,
-> data, or credentials included.
+> Every UK job listing, scored for scam / ghost / spam risk with **cited
+> evidence**, matched to your CV, and served through an API and MCP server
+> that other AI agents can call. Serving cost ≈ **$0**.
 
-**Live product:** [jobs.ai-daily.uk](https://jobs.ai-daily.uk)
+**Live:** web [`jobs.ai-daily.uk`](https://jobs.ai-daily.uk) · MCP
+[`api01.ai-daily.uk/mcp`](https://api01.ai-daily.uk/mcp) · health
+[`api01.ai-daily.uk/healthz`](https://api01.ai-daily.uk/healthz)
 
-## The story
+![Landing](docs/screenshots/landing.png)
 
-It started about a month ago with a simple goal: a job-search board for UK
-listings. Then the real problem showed up — job boards are full of scams,
-ghost postings, and the same role reposted by five different agencies. So the
-board grew an AI layer, one step at a time:
+## The numbers
 
-1. **A simple job board first** — collect listings, deduplicate, serve. The
-   basics had to work before any AI touched anything.
-2. **AI models added to label scam jobs** — deterministic rules first, then a
-   local DistilBERT, then a large teacher model with retrieval-augmented
-   evidence.
-3. **Deduplication became evidence** — the same job reposted across multiple
-   agencies is one of the strongest ghost-job signals, so duplicates stopped
-   being thrown away and became retrievable history the AI reasons from.
-4. **Teacher→student distillation** — the discovery that gives the system
-   long-term value: a teacher model labels and scores today; a small student
-   model learns from those labels nightly until it can do the teacher's job.
-5. **The whole RAG solution, learned by building** — there was no prior design
-   for how the retrieval-augmented pipeline should look. It was built step by
-   step, with a complete `PROGRESS.md` engineering log written after every
-   single change (now thousands of lines long — the authoritative record of
-   every fix, incident, and decision).
-
-**Focus: UK jobs only.** Is this listing a scam? A ghost job? The same role
-reposted by multiple agencies? And not just a score — every verdict carries
-the evidence behind it, citable line by line.
-
-## What the system does today (all verified live)
-
-- **Collects UK listings** from commercial job-board APIs, a web scraper, and
-  public ATS feeds (sources deliberately unnamed) — every 2 days, ~260–360 new
-  deduplicated listings per run, **10,390 in the pool**.
-- **Screens every listing** through deterministic rule layers: ghost patterns,
-  spam scoring, resume-harvesting patterns, empty descriptions.
-- **Scores every listing** with a RAG trust scorer: retrieval first, then one
-  strict-JSON teacher call → **5 risk flags + 0–100 score + evidence
-  citations**.
-- **Trains a student model** (DistilBERT, 276 skill labels) nightly on the
-  labeled corpus — **185k gated rows, 148k train split**, leakage-safe grouped
-  splits. The v1 student: **F1 0.888 vs 0.575 baseline**; v2 trains on the
-  full corpus nightly until it beats teacher agreement on held-out data.
-- **Serves** trust badges on every job card, a sector catalog with live
-  deltas, CV→jobs matching, and an **MCP server** so external AI agents can
-  search and score directly.
-## Why RAG — retrieval before judgment
-
-A language model judging a job by its text alone has **no memory** — the same
-scam can fool it every time, and every verdict is an unauditable guess.
-Retrieval gives the teacher a memory: what the corpus already knows about that
-company, that listing, and its duplicates — turned into evidence the verdict
-must cite.
-
-```mermaid
-flowchart TB
-    JOB["📄 A new job posting arrives"]
-
-    JOB -->|"❌ Path A — judge the text alone"| N1["🧠 LLM sees one job,<br/>no history, no memory"]
-    N1 --> N2["👻 Reused scam template<br/>slips through again"]
-    N2 --> N3["⚠️ Unverifiable verdict —<br/>'looks legit to me'"]
-
-    JOB -->|"✅ Path B — retrieve first, then judge"| FTS
-    JOB --> VEC
-
-    subgraph RETRIEVE["🔍 RAG retrieval — the corpus becomes the LLM's memory"]
-        FTS["🗂 FTS5 / BM25 history<br/>same-company rows, last 180 days<br/>title-prefix ladder 4→3→2→1"]
-        VEC["🧲 Vector duplicate search<br/>embedding cosine<br/>catches reworded copies"]
-        FACTS["👻 Corpus facts surface<br/>'reposted 3× in 14 days'<br/>'same text, new URL'"]
-    end
-
-    FTS --> CTX["📚 RAG context block<br/>(max 10 chunks)"]
-    VEC --> CTX
-    FACTS --> CTX
-    CTX -->|"one strict-JSON call"| LLM["🧠 Teacher LLM<br/>5 risk flags + 0–100 score<br/>+ 1–3 evidence citations"]
-    LLM --> OUT["🎯 An auditable verdict:<br/>'is_ghost_or_stale — duplicate of<br/>same employer, cosine 0.92,<br/>3 postings in 14 days'"]
-
-    classDef job fill:#fff8e1,stroke:#f9a825,stroke-width:2px,color:#000
-    classDef bad fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#b71c1c
-    classDef retrieval fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
-    classDef brain fill:#f3e5fc,stroke:#7b1fa2,stroke-width:2px,color:#4a148c
-    classDef verdict fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#e65100
-    class JOB job
-    class N1,N2,N3 bad
-    class FTS,VEC,FACTS,CTX retrieval
-    class LLM brain
-    class OUT verdict
-```
-
-**Three reasons the retrieval layer earns its place:**
-
-1. **Memory** — a scam pattern seen once is retrievable forever; the corpus
-   remembers what no prompt can.
-2. **Evidence** — every flag must cite a retrieved fact, so a verdict can be
-   audited instead of trusted.
-3. **Speed and simplicity** — retrieval is SQLite + a local embedding; the
-   teacher call only summarizes evidence the cheap layers already found.
-
-Full deep-dive: [`docs/scam-detection.md`](docs/scam-detection.md)
-## How the AI learns — teacher → student
-
-- **Tier 1 (student-side, free)** — a local DistilBERT labels everything;
-  only the low-confidence slice continues.
-- **Tier 2 (teacher)** — Z.ai GLM-5.3-flash (primary, existing plan
-  subscription) with an OpenRouter backup, quota-guarded: one structured
-  JSON call per job, reasoning over the RAG evidence block.
-- **Tier 3 (the goal)** — the student retrains nightly on teacher-verified
-  labels and replaces the teacher only when it beats teacher agreement on
-  held-out data.
-- **Quality gate**: 20 golden cases (scam / clean / must-abstain / past
-  incidents) block any change that degrades verdicts; every production
-  misjudgment becomes a new regression case.
-- **Status**: v1 trained (**F1 0.888 vs 0.575 baseline**); v2 trains nightly
-  on the 185k-row corpus with the canonical vocabulary; promotion when gates
-  clear — then labeling becomes free forever.
-
-## How the data is handled (clean → label → train → score)
-
-| Stage | What happens |
+| | |
 |---|---|
-| Collect | Multi-source APIs + public ATS feeds + scraper → bi-daily run, ~260–360 new deduplicated UK rows |
-| Clean | exact + embedding dedup (cosine) · UK-location filter · ghost/spam/harvest risk screen · **PII scrub** (emails/phones → placeholders before storage) |
-| Label | rule tags free → teacher verifies with RAG evidence → append-only, schema-versioned shards on private storage |
-| Train | nightly compaction → content-hash dedup → grouped splits (148k train / 18k val / 18k test, no leakage) → DistilBERT fine-tune, checkpoint-resumed |
-| Score | **F1-macro** is the headline metric — the harmonic mean of precision and recall across all labels: "of all the tags the model claims and all the tags that truly exist, how often is it right on both counts" |
-| Serve | verdicts become trust badges; every score is appended as the next training example |
+| Listings scored daily | ~11,000 deduplicated UK jobs |
+| Adversarial trust gate (live) | **20/20** — clean, scam, must-abstain and regression cases |
+| Trust verdict latency | 3–5 s, evidence cited |
+| Student tagger (DistilBERT, 276 labels) | **F1-macro 0.7222 · FPR 0.18 %** on 33,937 held-out rows — **promoted** |
+| Serving cost | **≈ $0** (free-CPU inference; teacher only escalates) |
 
-## Reliability & ops (learned from real incidents)
+![Results](docs/screenshots/results.png)
 
-- **Freshness watchdog** — if the served data goes stale, the pipeline
-  re-runs itself; the Space restarts after every collection so the index is
-  current (killed the "2-day stale frontend" class of bug).
-- **A trailing-whitespace key** once silently routed every teacher call to
-  the backup model — found via runtime logs, fixed, and covered by a
-  **15-check automated verification suite** (zero fallback warnings since).
-- **CI triggers only on files the deploy ships** — Actions minutes down ~60%;
-  weekly dependency + image audits.
-- **PII scrubbed before storage; fail-closed private-repo uploads** — privacy
-  is a code gate, not a policy paragraph.
+## How the RAG trust scoring works (60 seconds)
 
-## Start here
+1. **Retrieve before judging** — for each listing the system searches its own
+   archive: same-company history (180 days, BM25), duplicate detection
+   (embedding cosine), cross-agency copies (14 days). The corpus is the
+   model's memory.
+2. **One structured call** — the teacher sees the job + a ≤10-chunk evidence
+   block and must answer strict JSON: 5 risk booleans, a 0–100 score, up to 3
+   evidence citations. No prose, no vibes.
+3. **Cascade, cheapest first** — rules → Z.ai GLM teacher → OpenRouter backup
+   → deterministic floor. The API never hard-fails.
+4. **Verdicts are indicators** — they prove what the archive shows (recurrence,
+   wording), never what a listing claims.
 
-| Read | If you want to know… |
-|---|---|
-| [`docs/core-summary.md`](docs/core-summary.md) | ⭐ **One-page summary of the whole AI system** — RAG, teacher→student, data handling, MCP |
-| [`docs/scam-detection.md`](docs/scam-detection.md) | ⭐ **How the scam/fake-job detection actually works** — 4 layers, RAG retrieval design, strict-JSON verdicts |
-| [`docs/teacher-student-loop.md`](docs/teacher-student-loop.md) | How the AI keeps getting smarter every night — the tiered teacher→student cascade |
-| [`models/model-card-c1-jobtag.md`](models/model-card-c1-jobtag.md) | The tag classifier: F1 0.888 vs 0.575 baseline, 276 labels |
-| [`models/model-card-trust-scorer.md`](models/model-card-trust-scorer.md) | The trust scorer: 5 flags, 0–100 score, evidence citations |
-| [`docs/01-system-diagram.md`](docs/01-system-diagram.md) · [`02-data-flow.md`](docs/02-data-flow.md) · [`03-solution-architecture.md`](docs/03-solution-architecture.md) | The full system, layer by layer |
-| [`docs/progress-log.md`](docs/progress-log.md) | The milestone log, newest last |
-| [`docs/roadmap.md`](docs/roadmap.md) | What's shipped, what's next |
+![MCP API health](docs/screenshots/mcp-healthz.png)
 
-<!-- LIVE-STATUS:START -->
-| Jobs data | Value |
-|---|---|
-| ⚠️ Live refresh | catalog feed temporarily unavailable — job counts below are the last published snapshot |
-| 🗄 Jobs in the full database | **10,390** (UK-deduplicated) |
-| 🆕 New jobs collected (latest day) | **288** |
-| 🏷 Sectors tracked | 7 |
-| 🔴 Collection pipeline | unreachable |
+## Teacher → student: the model that trains itself cheaper
 
-| 🧠 AI training corpus | 185,287 gated rows (148,470 train) · 18.5× the 10k minimum |
-| 🛡 Scam screening | every listing passes rule + duplicate screening; RAG trust scoring live, labels accumulating toward student distillation |
-| *Snapshot* | *2026-12-09 22:16 UTC — auto-updates daily ~07:00 UTC* |
-<!-- LIVE-STATUS:END -->
+The teacher's verdicts are **weak labels, not truth**: quality-gated, then used
+to train a small student (DistilBERT, 276 skill/role labels) on 169,682 job
+rows. A student is promoted only when it clears hard gates on held-out data
+(F1-macro ≥ 0.70, FPR ≤ 0.10, confidence ≥ 0.50) — **cleared Dec 10
+(F1-macro 0.7222)** — after which it tags every new job for $0 and the teacher
+drops back to escalation-only duty. A weaker run can never overwrite a better
+promoted model.
 
+## Use it
 
-> Job counts come from the production catalog API of
-> [jobs.ai-daily.uk](https://jobs.ai-daily.uk), fetched by a scheduled GitHub
-> Action in this repo (no credentials). Training-corpus figures update with
-> each compaction milestone.
+| Surface | URL | Auth |
+|---|---|---|
+| Web app | https://jobs.ai-daily.uk | none |
+| MCP server (5 tools) | `https://api01.ai-daily.uk/mcp` | read tools open |
+| REST: tag a job | `POST …/api/v1/product/tag-job` | `X-API-Key` |
+| REST: trust score | `POST …/api/v1/product/score` | `X-API-Key` |
 
-## Related
+Free trial keys: 25 calls/day, self-serve registration rolling out. Claude:
+Settings → Connectors → add custom connector → paste the MCP URL.
 
-- Implementation repo: `uklukie/uk-ai-job-hunter-dev` (private)
+## Docs
 
-## License
+- [`docs/core-summary.md`](docs/core-summary.md) — the whole system, one page
+- [`docs/rag-llm-system.md`](docs/rag-llm-system.md) — RAG pipeline, teacher
+  cascade, measured performance
+- [`docs/progress-log.md`](docs/progress-log.md) — weekly live-metric reviews
+  (older entries in [`docs/progress-archive.md`](docs/progress-archive.md))
 
-Documentation and diagrams: [CC BY 4.0](LICENSE) — share and adapt with
-attribution. No source code, data, or credentials are included in this repo.
+## Contact
+
+jobs@ai-daily.uk
