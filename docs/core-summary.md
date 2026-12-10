@@ -50,9 +50,13 @@ large-model call on the hot path**.
 - **Quality gate** — 20 golden cases (scam / clean / must-abstain / past
   incidents) block any change that degrades verdicts; every production
   misjudgment becomes a new regression case.
-- **Status**: v1 trained (metrics above); v2 on the 185k-row corpus trains
-  nightly (checkpoint-resumed) with the canonical vocabulary — promotion when
-  `eval_metrics.json` clears the gates.
+- **Status: PROMOTED (Dec 10)** — v3 cleared all gates on 33,937 held-out rows
+  (**F1-macro 0.7222**, FPR 0.18 %, confidence 0.999) after the training recipe
+  was fixed (class-weighted loss for the 273 rare labels) and six silent
+  training failures were eliminated. The student now tags new jobs and answers
+  a keyed trial API (`/product/tag-job`, MCP `tag_job`); the teacher keeps
+  trust scoring and escalations. A time-separated backtest against the teacher
+  baseline runs before the endpoint is charged for.
 
 ## 5 · How jobs data is handled (label → clean → train → score)
 
@@ -84,11 +88,15 @@ call, not just a web page.
 
 ## 8 · What's next
 
-1. Student v2 promotion (gates re-evaluated each nightly epoch).
-2. Phase 4.1 — free auto-labeling via an HF Inference Endpoint once promoted.
-3. Product launch: the score API is live and verified end-to-end; listing
-   publication is the remaining owner step.
-4. Keep-warm + ONNX export to kill cold-starts; semantic cache.
+1. ~~Student promotion~~ **DONE Dec 10** — v3 promoted (F1-macro 0.7222);
+   serving live on the REST API and the MCP server.
+2. Time-separated backtest (newest days vs training window, compared with the
+   teacher baseline) before billing the tagging endpoint.
+3. Self-service API trial keys: email-verified registration on the web app,
+   one hashed key per address, same free quota — design ready, build next.
+4. Product launch: RapidAPI + MCP Registry listing and the serving-key
+   decision (owner steps).
+5. Keep-warm + ONNX export to kill cold-starts; semantic cache.
 
 ---
 *Design docs in this repo describe the architecture at blog-post depth. The
