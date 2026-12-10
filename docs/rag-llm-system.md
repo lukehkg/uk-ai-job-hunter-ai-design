@@ -48,9 +48,35 @@ Guards: **≤1,000 teacher calls/run**; JSON-mode enforced (`response_format=jso
 
 ## Teacher → student loop
 
-- Verdicts persist as labels → daily candidate training (DistilBERT, 276-label vocab) on private HF repos; promotion only after future-time + cluster holdouts beat the prior student.
-- Current gates: **FPR 0.001 ✓ · confidence 0.920 ✓ · F1-macro 0.006 ✗ (target 0.70)**.
-- F1 root cause identified (training ran without the canonical 276-label vocab); retrain on Tier-2-verified labels is the next milestone — the teacher keeps serving until the student clears all gates.
+- Verdicts persist as labels → candidate training (DistilBERT, 276-label
+  vocabulary) on private HF repos. A student is promoted only after it clears
+  hard gates on a held-out test set (F1-macro ≥ 0.70, false-positive rate ≤
+  0.10, confidence ≥ 0.50) — until then the teacher keeps serving.
+- **PROMOTED (2026-12-10).** Fourteen days of debugging uncovered six stacked
+  silent failures (token permissions, import paths, unset repo ids, a stale
+  label vocabulary, partial epochs counted as full, failed pushes exiting as
+  success). The recipe fix — a class-weighted loss so the 273 rare labels of
+  the long tail actually get learned, plus a warm start — closed the gap:
+  **F1-macro 0.7222 · micro 0.9288 · recall 0.806 · FPR 0.18 % · confidence
+  0.999** on 33,937 held-out rows. All gates pass; the model is promoted.
+- Promotion is never silently automatic: promoted metrics are recorded in the
+  repo, the serving layer self-heals to a promoted model only (a weaker or
+  unpromoted run can never overwrite a better one), and the nightly trainer
+  idles while the gates hold.
+
+## API trials (new)
+
+The promoted student now answers a keyed trial API:
+
+| Endpoint | Purpose | Free quota |
+|---|---|---|
+| POST /product/tag-job | 276-label skill tags + confidences + the model version that answered | 100 calls/day per key |
+| POST /product/score | scam/ghost trust verdict with cited evidence | shared quota |
+
+Every answer carries `model_version` and `model_loaded` — a missing model can
+never fake a result. Keys are hashed at rest (only a SHA-256 id is logged),
+shown once at issue, rate-limited per key, and revocable. MCP clients can
+already call `tag_job` through the public server.
 
 ## Interfaces & guards
 
@@ -59,7 +85,7 @@ Guards: **≤1,000 teacher calls/run**; JSON-mode enforced (`response_format=jso
 | `POST /api/v1/trust-score` | public; nginx **30 req/min per IP** |
 | `POST /api/v1/product/score` | keyed product API; hashed key ids + usage log |
 | `GET /api/v1/job-catalog`, `/exports/*` | catalog + 16 MB export; **2 r/s** |
-| **MCP server** (4 tools) | real keyword search, trust score, link verify, sector stats; 24k/2k input caps; 10-min TTL cache |
+| **MCP server** (5 tools, incl. `tag_job`) | real keyword search, trust score, link verify, sector stats; 24k/2k input caps; 10-min TTL cache |
 | Billing rule | key type decides billing on every endpoint: Coding Plan = plan quota; Standard keys need balance (1113 when empty) |
 
 ## Retrieval design — why BM25-first
