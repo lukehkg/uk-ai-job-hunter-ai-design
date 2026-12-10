@@ -36,8 +36,6 @@
 4. **Verdicts are indicators** — they prove what the archive shows (recurrence,
    wording), never what a listing claims.
 
-![MCP API health](docs/screenshots/mcp-healthz.png)
-
 ## Teacher → student: the model that trains itself cheaper
 
 The teacher's verdicts are **weak labels, not truth**: quality-gated, then used
