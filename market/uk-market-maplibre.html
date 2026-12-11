@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>UK Jobs Map — live map (MapLibre, keyless)</title>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<style>
+ body{margin:0;font-family:'Segoe UI',system-ui,sans-serif}
+ #map{position:fixed;inset:0}
+ #hud{position:fixed;top:14px;left:14px;z-index:20;background:rgba(255,255,255,.94);
+      border-radius:12px;padding:12px 16px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+ #hud h1{margin:0 0 8px;font-size:14px;color:#1d4ed8}
+ #filters{display:flex;gap:6px;margin-bottom:8px}
+ button{background:#e8eefc;color:#1e3a8a;border:1px solid #c3d2f5;border-radius:8px;
+        padding:6px 10px;font-size:12px;cursor:pointer}
+ button.on{background:#2d5bd7;color:#fff;border-color:#2d5bd7}
+ #totals{font-size:12px;color:#334;line-height:1.6}
+ #meta{font-size:10px;color:#889;margin-top:4px}
+ #scale{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:#556}
+ #scale .grad{width:110px;height:8px;border-radius:4px}
+ #rank{position:fixed;right:14px;top:14px;z-index:20;background:rgba(255,255,255,.96);
+       border-radius:12px;padding:10px 14px;width:215px;max-height:75vh;overflow:auto;
+       box-shadow:0 4px 18px rgba(0,0,0,.25)}
+ #rank h2{margin:0 0 6px;font-size:11px;color:#1d4ed8;text-transform:uppercase;letter-spacing:1px}
+ .rc{display:flex;justify-content:space-between;font-size:12px;padding:3px 6px;border-radius:6px;cursor:pointer}
+ .rc:hover,.rc.hot{background:#e8eefc}
+ .rc b{color:#1e3a8a;font-weight:600}
+ #report{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;
+         width:430px;background:rgba(255,255,255,.97);border-radius:14px;
+         box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 18px;display:none}
+ #report h2{margin:0;font-size:16px;color:#1e3a8a;display:inline}
+ #report .chip{float:right;font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;color:#fff}
+ #report table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:12px}
+ #report td{padding:3px 0}
+ #report td:last-child{text-align:right;font-weight:600}
+ .vs{font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;margin-left:6px}
+ .vs.up{background:#d9f2dd;color:#0b7a43}
+ .vs.down{background:#fde8d9;color:#b35a00}
+ .vs.same{background:#e8eefc;color:#1e3a8a}
+ #report .blurb{font-size:12px;color:#445;line-height:1.5;border-top:1px solid #e3e8f0;
+                margin-top:8px;padding-top:8px}
+ #report canvas{float:right;margin-left:12px}
+ #rclose{float:right;cursor:pointer;color:#889;font-size:14px;margin-left:8px}
+ .maplibregl-popup-content{font-size:12px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="rank"></div>
+<div id="hud">
+ <h1>UK JOBS — LIVE MAP</h1>
+ <div id="filters">
+  <button data-m="jobs" class="on">All jobs</button>
+  <button data-m="junior">Junior</button>
+  <button data-m="high">High wages £50k+</button>
+  <button data-m="remote">Remote</button>
+ </div>
+ <div id="totals"></div>
+ <div id="scale"></div>
+ <div id="meta">Map data © OpenStreetMap contributors · OpenFreeMap tiles · job data: ai-daily.uk pool (3,853 rows, 2026-12-11)</div>
+</div>
+<div id="report"></div>
+<script>
+const D = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[0.04266110859504327, 51.5], [0.030279268966556222, 51.538750111412234], [-0.004981227077123493, 51.57160086963259], [-0.057752288650538226, 51.59355104451488], [-0.11999999999999998, 51.601258920912116], [-0.18224771134946174, 51.59355104451488], [-0.23501877292287648, 51.57160086963259], [-0.2702792689665562, 51.538750111412234], [-0.28266110859504323, 51.5], [-0.27027926896655624, 51.461249888587766], [-0.23501877292287654, 51.42839913036741], [-0.18224771134946183, 51.40644895548512], [-0.12000000000000002, 51.398741079087884], [-0.057752288650538205, 51.40644895548512], [-0.0049812270771235345, 51.42839913036741], [0.030279268966556167, 51.461249888587766], [0.04266110859504327, 51.5]]]}, "properties": {"city": "London", "lon": -0.12, "lat": 51.5, "jobs": 2168, "junior": 82, "remote": 175, "high": 582, "salary": 45978, "remote_share": 8, "junior_share": 4, "skills": "ai, data, excel", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-2.135383787120513, 53.48], [-2.143347222151798, 53.50382489798376], [-2.166025166450859, 53.52402267122273], [-2.199965108574241, 53.53751839183455], [-2.24, 53.54225745869508], [-2.2800348914257595, 53.53751839183455], [-2.3139748335491412, 53.52402267122273], [-2.3366527778482022, 53.50382489798376], [-2.3446162128794876, 53.48], [-2.3366527778482022, 53.45617510201623], [-2.3139748335491412, 53.43597732877726], [-2.2800348914257595, 53.42248160816544], [-2.24, 53.41774254130491], [-2.199965108574241, 53.42248160816544], [-2.166025166450859, 53.43597732877726], [-2.143347222151798, 53.45617510201623], [-2.135383787120513, 53.48]]]}, "properties": {"city": "Manchester", "lon": -2.24, "lat": 53.48, "jobs": 204, "junior": 12, "remote": 30, "high": 50, "salary": 37635, "remote_share": 15, "junior_share": 6, "skills": "ai, excel, data", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-2.4822906171426187, 51.45], [-2.4897283010437565, 51.47330244714248], [-2.5109090327959933, 51.49305730794473], [-2.542608237993863, 51.50625708392786], [-2.58, 51.51089222885471], [-2.6173917620061373, 51.50625708392786], [-2.649090967204007, 51.49305730794473], [-2.6702716989562436, 51.47330244714248], [-2.6777093828573815, 51.45], [-2.6702716989562436, 51.426697552857526], [-2.649090967204007, 51.406942692055274], [-2.6173917620061373, 51.39374291607214], [-2.58, 51.3891077711453], [-2.542608237993863, 51.39374291607214], [-2.5109090327959933, 51.406942692055274], [-2.4897283010437565, 51.426697552857526], [-2.4822906171426187, 51.45]]]}, "properties": {"city": "Bristol", "lon": -2.58, "lat": 51.45, "jobs": 173, "junior": 13, "remote": 15, "high": 20, "salary": 36185, "remote_share": 9, "junior_share": 8, "skills": "ai, excel, organisation", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.8014138184648918, 52.48], [-1.8089182446912713, 52.502977370564025], [-1.830289042505237, 52.52245664475006], [-1.862272701666377, 52.53547227964334], [-1.9, 52.540042762818395], [-1.937727298333623, 52.53547227964334], [-1.9697109574947629, 52.52245664475006], [-1.9910817553087286, 52.502977370564025], [-1.998586181535108, 52.48], [-1.9910817553087286, 52.45702262943597], [-1.9697109574947629, 52.437543355249936], [-1.937727298333623, 52.42452772035665], [-1.9, 52.4199572371816], [-1.862272701666377, 52.42452772035665], [-1.830289042505237, 52.437543355249936], [-1.8089182446912713, 52.45702262943597], [-1.8014138184648918, 52.48]]]}, "properties": {"city": "Birmingham", "lon": -1.9, "lat": 52.48, "jobs": 155, "junior": 7, "remote": 25, "high": 46, "salary": 39755, "remote_share": 16, "junior_share": 5, "skills": "ai, excel, git", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-0.9820741852035308, 53.96], [-0.9895283440050513, 53.982048169821866], [-1.0107559923041987, 54.000739705655505], [-1.0425254130765391, 54.01322899060945], [-1.08, 54.0176146442651], [-1.117474586923461, 54.01322899060945], [-1.1492440076958015, 54.000739705655505], [-1.1704716559949488, 53.982048169821866], [-1.1779258147964693, 53.96], [-1.1704716559949488, 53.937951830178136], [-1.1492440076958015, 53.9192602943445], [-1.117474586923461, 53.90677100939055], [-1.08, 53.9023853557349], [-1.0425254130765391, 53.90677100939055], [-1.0107559923041987, 53.9192602943445], [-0.9895283440050513, 53.937951830178136], [-0.9820741852035308, 53.96]]]}, "properties": {"city": "York", "lon": -1.08, "lat": 53.96, "jobs": 109, "junior": 5, "remote": 5, "high": 12, "salary": 34094, "remote_share": 5, "junior_share": 5, "skills": "ai, excel, admin", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[0.21265593724179677, 52.21], [0.20560292398334634, 52.23172750191099], [0.1855176415408697, 52.250147188616324], [0.15545789209269514, 52.262454829789995], [0.12, 52.26677669863236], [0.08454210790730485, 52.262454829789995], [0.054482358459130326, 52.250147188616324], [0.03439707601665366, 52.23172750191099], [0.02734406275820321, 52.21], [0.03439707601665365, 52.18827249808901], [0.05448235845913031, 52.16985281138368], [0.08454210790730479, 52.15754517021001], [0.11999999999999998, 52.15322330136764], [0.15545789209269517, 52.15754517021001], [0.18551764154086964, 52.16985281138368], [0.2056029239833463, 52.18827249808901], [0.21265593724179677, 52.21]]]}, "properties": {"city": "Cambridge", "lon": 0.12, "lat": 52.21, "jobs": 95, "junior": 3, "remote": 3, "high": 18, "salary": 40566, "remote_share": 3, "junior_share": 3, "skills": "ai, leadership, data", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-3.0909425427045334, 55.95], [-3.098482842662108, 55.971225104652014], [-3.119955800219279, 55.9892188795268], [-3.1520923522408126, 56.00124193551367], [-3.19, 56.005463871327876], [-3.2279076477591873, 56.00124193551367], [-3.260044199780721, 55.9892188795268], [-3.281517157337892, 55.971225104652014], [-3.2890574572954665, 55.95], [-3.281517157337892, 55.92877489534799], [-3.260044199780721, 55.9107811204732], [-3.2279076477591873, 55.89875806448634], [-3.19, 55.89453612867213], [-3.1520923522408126, 55.89875806448634], [-3.119955800219279, 55.9107811204732], [-3.098482842662108, 55.92877489534799], [-3.0909425427045334, 55.95]]]}, "properties": {"city": "Edinburgh", "lon": -3.19, "lat": 55.95, "jobs": 75, "junior": 5, "remote": 9, "high": 14, "salary": 33524, "remote_share": 12, "junior_share": 7, "skills": "ai, excel, data", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-3.0917458624829517, 51.48], [-3.0984638086885625, 51.5010336584997], [-3.117594900893925, 51.51886513316341], [-3.146226603734555, 51.5307797436163], [-3.18, 51.53496359842313], [-3.2137733962654447, 51.5307797436163], [-3.242405099106075, 51.51886513316341], [-3.261536191311438, 51.5010336584997], [-3.2682541375170486, 51.48], [-3.261536191311438, 51.45896634150029], [-3.242405099106075, 51.441134866836585], [-3.213773396265445, 51.429220256383694], [-3.18, 51.42503640157686], [-3.146226603734555, 51.429220256383694], [-3.117594900893925, 51.441134866836585], [-3.0984638086885625, 51.45896634150029], [-3.0917458624829517, 51.48]]]}, "properties": {"city": "Cardiff", "lon": -3.18, "lat": 51.48, "jobs": 68, "junior": 1, "remote": 4, "high": 4, "salary": 35144, "remote_share": 6, "junior_share": 1, "skills": "ai, data, machine learning", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.4574405931372743, 53.8], [-1.4644862584581428, 53.82091981471778], [-1.4845506157447619, 53.838654777283374], [-1.5145790484840953, 53.850504900414], [-1.55, 53.85466611028466], [-1.5854209515159048, 53.850504900414], [-1.6154493842552382, 53.838654777283374], [-1.6355137415418572, 53.82091981471778], [-1.6425594068627258, 53.8], [-1.6355137415418572, 53.77908018528221], [-1.6154493842552382, 53.76134522271662], [-1.5854209515159048, 53.74949509958599], [-1.55, 53.74533388971533], [-1.5145790484840953, 53.74949509958599], [-1.4845506157447619, 53.76134522271662], [-1.4644862584581428, 53.77908018528221], [-1.4574405931372743, 53.8]]]}, "properties": {"city": "Leeds", "lon": -1.55, "lat": 53.8, "jobs": 64, "junior": 6, "remote": 5, "high": 15, "salary": 34466, "remote_share": 8, "junior_share": 9, "skills": "ai, excel, customer service", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-4.1528648755812485, 55.86], [-4.160258846661579, 55.880861558159474], [-4.181315094832102, 55.89854713319966], [-4.212827997184222, 55.91036425664083], [-4.25, 55.914513878561564], [-4.287172002815778, 55.91036425664083], [-4.318684905167898, 55.89854713319966], [-4.339741153338421, 55.880861558159474], [-4.3471351244187515, 55.86], [-4.339741153338421, 55.839138441840525], [-4.318684905167898, 55.821452866800335], [-4.287172002815778, 55.809635743359166], [-4.25, 55.805486121438435], [-4.212827997184222, 55.809635743359166], [-4.181315094832102, 55.821452866800335], [-4.160258846661579, 55.839138441840525], [-4.1528648755812485, 55.86]]]}, "properties": {"city": "Glasgow", "lon": -4.25, "lat": 55.86, "jobs": 62, "junior": 4, "remote": 5, "high": 7, "salary": 34568, "remote_share": 8, "junior_share": 6, "skills": "ai, excel, compliance", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.172070143957236, 51.75], [-1.1787634057054266, 51.77083207748235], [-1.1978242025234047, 51.78849266001127], [-1.2263507008821868, 51.80029308399031], [-1.26, 51.80443684183976], [-1.2936492991178132, 51.80029308399031], [-1.3221757974765953, 51.78849266001127], [-1.3412365942945734, 51.77083207748235], [-1.347929856042764, 51.75], [-1.3412365942945734, 51.72916792251765], [-1.3221757974765953, 51.71150733998873], [-1.2936492991178132, 51.69970691600969], [-1.26, 51.69556315816024], [-1.2263507008821868, 51.69970691600969], [-1.1978242025234047, 51.71150733998873], [-1.1787634057054266, 51.72916792251765], [-1.172070143957236, 51.75]]]}, "properties": {"city": "Oxford", "lon": -1.26, "lat": 51.75, "jobs": 61, "junior": 1, "remote": 3, "high": 9, "salary": 34285, "remote_share": 5, "junior_share": 2, "skills": "ai, data, excel", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.5155490156417215, 54.98], [-1.5227386687258428, 55.000742154913354], [-1.5432130684705168, 55.01832650476925], [-1.5738551731155126, 55.030075991704656], [-1.61, 55.03420186284303], [-1.6461448268844876, 55.030075991704656], [-1.6767869315294834, 55.01832650476925], [-1.6972613312741573, 55.000742154913354], [-1.7044509843582787, 54.98], [-1.6972613312741573, 54.95925784508664], [-1.6767869315294834, 54.941673495230745], [-1.6461448268844876, 54.92992400829534], [-1.61, 54.92579813715697], [-1.5738551731155126, 54.92992400829534], [-1.5432130684705168, 54.941673495230745], [-1.5227386687258428, 54.95925784508664], [-1.5155490156417215, 54.98]]]}, "properties": {"city": "Newcastle", "lon": -1.61, "lat": 54.98, "jobs": 58, "junior": 2, "remote": 9, "high": 14, "salary": 35154, "remote_share": 16, "junior_share": 3, "skills": "ai, excel, admin", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.0409427481866635, 52.64], [-1.0477218278279548, 52.660680908494186], [-1.067027013328952, 52.67821333614303], [-1.0959192651990703, 52.68992812976886], [-1.13, 52.694041818237], [-1.1640807348009294, 52.68992812976886], [-1.192972986671048, 52.67821333614303], [-1.212278172172045, 52.660680908494186], [-1.2190572518133362, 52.64], [-1.212278172172045, 52.619319091505815], [-1.192972986671048, 52.60178666385697], [-1.1640807348009297, 52.59007187023114], [-1.13, 52.585958181763004], [-1.0959192651990703, 52.59007187023114], [-1.067027013328952, 52.60178666385697], [-1.0477218278279548, 52.619319091505815], [-1.0409427481866635, 52.64]]]}, "properties": {"city": "Leicester", "lon": -1.13, "lat": 52.64, "jobs": 56, "junior": 2, "remote": 3, "high": 10, "salary": 38151, "remote_share": 5, "junior_share": 4, "skills": "ai, excel, admin", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.0607132856988113, 52.95], [-1.067509832131949, 52.97058695010515], [-1.0868647588477636, 52.98803972367795], [-1.1158314537066198, 52.99970129415174], [-1.15, 53.003796293134286], [-1.18416854629338, 52.99970129415174], [-1.2131352411522363, 52.98803972367795], [-1.2324901678680509, 52.97058695010515], [-1.2392867143011885, 52.95], [-1.2324901678680509, 52.929413049894855], [-1.2131352411522363, 52.911960276322056], [-1.18416854629338, 52.900298705848265], [-1.15, 52.89620370686572], [-1.1158314537066198, 52.900298705848265], [-1.0868647588477636, 52.911960276322056], [-1.067509832131949, 52.929413049894855], [-1.0607132856988113, 52.95]]]}, "properties": {"city": "Nottingham", "lon": -1.15, "lat": 52.95, "jobs": 53, "junior": 2, "remote": 5, "high": 7, "salary": 35308, "remote_share": 9, "junior_share": 4, "skills": "ai, excel, customer service", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-2.8904639109472, 53.41], [-2.89727943990301, 53.430424234612886], [-2.9166884242698425, 53.44773906465212], [-2.945736022120728, 53.45930846420353], [-2.98, 53.4633710970623], [-3.014263977879272, 53.45930846420353], [-3.0433115757301574, 53.44773906465212], [-3.06272056009699, 53.430424234612886], [-3.0695360890528, 53.41], [-3.0627205600969902, 53.38957576538711], [-3.043311575730158, 53.372260935347875], [-3.014263977879272, 53.36069153579646], [-2.98, 53.35662890293769], [-2.945736022120728, 53.36069153579646], [-2.9166884242698425, 53.372260935347875], [-2.89727943990301, 53.38957576538711], [-2.8904639109472, 53.41]]]}, "properties": {"city": "Liverpool", "lon": -2.98, "lat": 53.41, "jobs": 48, "junior": 1, "remote": 8, "high": 8, "salary": 32190, "remote_share": 17, "junior_share": 2, "skills": "ai, excel, git", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-5.838325555164893, 54.6], [-5.845303856762509, 54.620322510780404], [-5.865176378395583, 54.637551103518504], [-5.894917708790337, 54.649062881147515], [-5.93, 54.65310527987795], [-5.965082291209662, 54.649062881147515], [-5.994823621604416, 54.637551103518504], [-6.01469614323749, 54.620322510780404], [-6.0216744448351065, 54.6], [-6.01469614323749, 54.5796774892196], [-5.994823621604416, 54.5624488964815], [-5.965082291209662, 54.55093711885249], [-5.93, 54.546894720122054], [-5.894917708790337, 54.55093711885249], [-5.865176378395583, 54.5624488964815], [-5.845303856762509, 54.5796774892196], [-5.838325555164893, 54.6]]]}, "properties": {"city": "Belfast", "lon": -5.93, "lat": 54.6, "jobs": 45, "junior": 1, "remote": 3, "high": 11, "salary": 40000, "remote_share": 7, "junior_share": 2, "skills": "ai, excel, organisation", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-0.8849310970089489, 51.45], [-0.8914065816733796, 51.47028785319739], [-0.9098472018269271, 51.48748706465532], [-0.9374455402158517, 51.498979210340565], [-0.97, 51.50301471524911], [-1.0025544597841483, 51.498979210340565], [-1.0301527981730727, 51.48748706465532], [-1.0485934183266203, 51.47028785319739], [-1.0550689029910512, 51.45], [-1.0485934183266203, 51.429712146802615], [-1.0301527981730727, 51.41251293534469], [-1.0025544597841483, 51.40102078965944], [-0.97, 51.3969852847509], [-0.9374455402158517, 51.40102078965944], [-0.9098472018269271, 51.41251293534469], [-0.8914065816733797, 51.429712146802615], [-0.8849310970089489, 51.45]]]}, "properties": {"city": "Reading", "lon": -0.97, "lat": 51.45, "jobs": 44, "junior": 3, "remote": 4, "high": 17, "salary": 45192, "remote_share": 9, "junior_share": 7, "skills": "ai, organisation, excel", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.3162320106984655, 50.9], [-1.322608469204688, 50.92021733575413], [-1.3407670867185228, 50.9373567654103], [-1.3679433783317667, 50.94880896617268], [-1.4, 50.95283044428964], [-1.432056621668233, 50.94880896617268], [-1.459232913281477, 50.9373567654103], [-1.4773915307953118, 50.92021733575413], [-1.4837679893015343, 50.9], [-1.477391530795312, 50.879782664245866], [-1.459232913281477, 50.8626432345897], [-1.4320566216682333, 50.85119103382732], [-1.4, 50.84716955571036], [-1.3679433783317667, 50.85119103382732], [-1.3407670867185228, 50.8626432345897], [-1.322608469204688, 50.879782664245866], [-1.3162320106984655, 50.9]]]}, "properties": {"city": "Southampton", "lon": -1.4, "lat": 50.9, "jobs": 42, "junior": 3, "remote": 3, "high": 10, "salary": 30798, "remote_share": 7, "junior_share": 7, "skills": "ai, excel, admin", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[1.3867301771605367, 52.63], [1.3801282355296978, 52.650145118363454], [1.361327496403726, 52.66722332507203], [1.3331902018854265, 52.67863461796866], [1.3, 52.68264173115348], [1.2668097981145736, 52.67863461796866], [1.238672503596274, 52.66722332507203], [1.2198717644703023, 52.650145118363454], [1.2132698228394634, 52.63], [1.2198717644703023, 52.60985488163655], [1.238672503596274, 52.592776674927975], [1.2668097981145736, 52.58136538203134], [1.3, 52.577358268846524], [1.3331902018854265, 52.58136538203134], [1.361327496403726, 52.592776674927975], [1.3801282355296978, 52.60985488163655], [1.3867301771605367, 52.63]]]}, "properties": {"city": "Norwich", "lon": 1.3, "lat": 52.63, "jobs": 40, "junior": 2, "remote": 5, "high": 2, "salary": 31231, "remote_share": 12, "junior_share": 5, "skills": "ai, excel, customer service", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.3820741123339682, 53.38], [-1.3887670720074665, 53.400071071815546], [-1.4078270085895022, 53.41708650489189], [-1.4363522195142155, 53.428455853788456], [-1.47, 53.43244823819913], [-1.5036477804857844, 53.428455853788456], [-1.5321729914104978, 53.41708650489189], [-1.5512329279925334, 53.400071071815546], [-1.5579258876660318, 53.38], [-1.5512329279925334, 53.35992892818446], [-1.5321729914104978, 53.342913495108114], [-1.5036477804857844, 53.33154414621155], [-1.47, 53.327551761800876], [-1.4363522195142155, 53.33154414621155], [-1.4078270085895022, 53.342913495108114], [-1.3887670720074665, 53.35992892818446], [-1.3820741123339682, 53.38]]]}, "properties": {"city": "Sheffield", "lon": -1.47, "lat": 53.38, "jobs": 38, "junior": 2, "remote": 2, "high": 7, "salary": 28475, "remote_share": 5, "junior_share": 5, "skills": "ai, excel, data", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-0.6757307280887002, 52.04], [-0.6821453444615218, 52.05983638505125], [-0.7004126263858668, 52.076652860295724], [-0.7277515457820767, 52.087889269819186], [-0.76, 52.09183497212998], [-0.7922484542179233, 52.087889269819186], [-0.8195873736141333, 52.076652860295724], [-0.8378546555384783, 52.05983638505125], [-0.8442692719112999, 52.04], [-0.8378546555384783, 52.02016361494875], [-0.8195873736141333, 52.003347139704275], [-0.7922484542179233, 51.99211073018081], [-0.76, 51.98816502787002], [-0.7277515457820767, 51.99211073018081], [-0.7004126263858668, 52.003347139704275], [-0.6821453444615218, 52.02016361494875], [-0.6757307280887002, 52.04]]]}, "properties": {"city": "Milton Keynes", "lon": -0.76, "lat": 52.04, "jobs": 32, "junior": 0, "remote": 4, "high": 4, "salary": 30000, "remote_share": 12, "junior_share": 0, "skills": "ai, admin, excel", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-2.094414400381554, 53.0], [-2.100929216234812, 53.01971076059879], [-2.1194818421378803, 53.03642073657491], [-2.147247808976989, 53.0475859855623], [-2.18, 53.05150669961586], [-2.2127521910230112, 53.0475859855623], [-2.24051815786212, 53.03642073657491], [-2.259070783765188, 53.01971076059879], [-2.265585599618446, 53.0], [-2.259070783765188, 52.98028923940121], [-2.24051815786212, 52.96357926342509], [-2.2127521910230112, 52.9524140144377], [-2.18, 52.94849330038414], [-2.147247808976989, 52.9524140144377], [-2.1194818421378803, 52.96357926342509], [-2.100929216234812, 52.98028923940121], [-2.094414400381554, 53.0]]]}, "properties": {"city": "Stoke", "lon": -2.18, "lat": 53.0, "jobs": 29, "junior": 1, "remote": 0, "high": 2, "salary": 35032, "remote_share": 0, "junior_share": 3, "skills": "ai, admin, customer service", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.9954675585646156, 57.15], [-2.0026634121995266, 57.16962336457377], [-2.0231554696189193, 57.186259249777436], [-2.0538240008416553, 57.1973749928934], [-2.09, 57.201278322796725], [-2.1261759991583444, 57.1973749928934], [-2.1568445303810804, 57.186259249777436], [-2.177336587800473, 57.16962336457377], [-2.184532441435384, 57.15], [-2.177336587800473, 57.130376635426224], [-2.1568445303810804, 57.11374075022256], [-2.1261759991583444, 57.102625007106596], [-2.09, 57.09872167720327], [-2.0538240008416553, 57.102625007106596], [-2.0231554696189193, 57.11374075022256], [-2.0026634121995266, 57.130376635426224], [-1.9954675585646156, 57.15]]]}, "properties": {"city": "Aberdeen", "lon": -2.09, "lat": 57.15, "jobs": 27, "junior": 1, "remote": 1, "high": 8, "salary": 44881, "remote_share": 4, "junior_share": 4, "skills": "ai, excel, data", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.4261305178637314, 52.41], [-1.4325147020519804, 52.42957845201325], [-1.4506953204468405, 52.4461762621866], [-1.4779045387054102, 52.45726656438067], [-1.51, 52.461160960620255], [-1.5420954612945899, 52.45726656438067], [-1.5693046795531596, 52.4461762621866], [-1.5874852979480196, 52.42957845201325], [-1.5938694821362687, 52.41], [-1.5874852979480196, 52.39042154798674], [-1.5693046795531596, 52.373823737813396], [-1.5420954612945899, 52.362733435619326], [-1.51, 52.35883903937974], [-1.4779045387054102, 52.362733435619326], [-1.4506953204468405, 52.373823737813396], [-1.4325147020519804, 52.39042154798674], [-1.4261305178637314, 52.41]]]}, "properties": {"city": "Coventry", "lon": -1.51, "lat": 52.41, "jobs": 26, "junior": 2, "remote": 2, "high": 6, "salary": 42606, "remote_share": 8, "junior_share": 8, "skills": "ai, excel, organisation", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-0.25343734799021556, 53.77], [-0.2600265375282631, 53.78957845201326], [-0.27879096176639007, 53.806176262186604], [-0.3068739072142709, 53.817266564380674], [-0.34, 53.82116096062026], [-0.37312609278572917, 53.817266564380674], [-0.40120903823361, 53.806176262186604], [-0.41997346247173695, 53.78957845201326], [-0.4265626520097845, 53.77], [-0.41997346247173695, 53.75042154798675], [-0.40120903823361, 53.7338237378134], [-0.3731260927857292, 53.72273343561933], [-0.34, 53.718839039379745], [-0.3068739072142708, 53.72273343561933], [-0.27879096176639007, 53.7338237378134], [-0.26002653752826316, 53.75042154798675], [-0.25343734799021556, 53.77]]]}, "properties": {"city": "Hull", "lon": -0.34, "lat": 53.77, "jobs": 26, "junior": 0, "remote": 1, "high": 7, "salary": 33553, "remote_share": 4, "junior_share": 0, "skills": "ai, admin, organisation", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-1.8006036184226473, 50.72], [-1.8066473081052277, 50.739236233189594], [-1.8238582801849792, 50.755543924252954], [-1.8496163201806102, 50.76644037505529], [-1.88, 50.77026669973849], [-1.9103836798193896, 50.76644037505529], [-1.9361417198150206, 50.755543924252954], [-1.9533526918947721, 50.739236233189594], [-1.9593963815773525, 50.72], [-1.9533526918947721, 50.700763766810404], [-1.9361417198150206, 50.68445607574704], [-1.9103836798193896, 50.67355962494471], [-1.88, 50.669733300261505], [-1.8496163201806102, 50.67355962494471], [-1.8238582801849792, 50.68445607574704], [-1.8066473081052277, 50.700763766810404], [-1.8006036184226473, 50.72]]]}, "properties": {"city": "Bournemouth", "lon": -1.88, "lat": 50.72, "jobs": 19, "junior": 1, "remote": 2, "high": 5, "salary": 36000, "remote_share": 11, "junior_share": 5, "skills": "ai, customer service, python", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-4.062601527789214, 50.38], [-4.068493135676811, 50.39888789838685], [-4.085271015446274, 50.414900285463524], [-4.110380886994562, 50.425599420450254], [-4.14, 50.42935645703321], [-4.169619113005437, 50.425599420450254], [-4.194728984553725, 50.414900285463524], [-4.211506864323188, 50.39888789838685], [-4.217398472210785, 50.38], [-4.211506864323188, 50.36111210161315], [-4.194728984553725, 50.34509971453648], [-4.169619113005437, 50.33440057954975], [-4.14, 50.3306435429668], [-4.110380886994562, 50.33440057954975], [-4.085271015446274, 50.34509971453648], [-4.068493135676811, 50.36111210161315], [-4.062601527789214, 50.38]]]}, "properties": {"city": "Plymouth", "lon": -4.14, "lat": 50.38, "jobs": 13, "junior": 1, "remote": 1, "high": 1, "salary": 32500, "remote_share": 8, "junior_share": 8, "skills": "ai, excel, reporting", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-0.062145046749856395, 50.82], [-0.06807140218756924, 50.83882249453466], [-0.08494823460786183, 50.85477943490276], [-0.11020619926361144, 50.86544152158327], [-0.14, 50.86918554853115], [-0.16979380073638858, 50.86544152158327], [-0.1950517653921382, 50.85477943490276], [-0.21192859781243079, 50.83882249453466], [-0.21785495325014365, 50.82], [-0.21192859781243079, 50.80117750546534], [-0.19505176539213823, 50.78522056509724], [-0.1697938007363886, 50.77455847841673], [-0.14000000000000004, 50.77081445146885], [-0.11020619926361143, 50.77455847841673], [-0.08494823460786183, 50.78522056509724], [-0.06807140218756925, 50.80117750546534], [-0.062145046749856395, 50.82]]]}, "properties": {"city": "Brighton", "lon": -0.14, "lat": 50.82, "jobs": 12, "junior": 2, "remote": 4, "high": 2, "salary": 34242, "remote_share": 33, "junior_share": 17, "skills": "ai, git, compliance", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}, {"type": "Feature", "geometry": {"type": "Polygon", "coordinates": [[[-3.861067167777803, 51.62], [-3.867075571866765, 51.63875430382691], [-3.8841860590774244, 51.654653434904354], [-3.909793712838912, 51.66527689465178], [-3.94, 51.66900735762455], [-3.970206287161088, 51.66527689465178], [-3.9958139409225755, 51.654653434904354], [-4.0129244281332355, 51.63875430382691], [-4.018932832222197, 51.62], [-4.0129244281332355, 51.60124569617309], [-3.9958139409225755, 51.58534656509564], [-3.970206287161088, 51.57472310534821], [-3.94, 51.570992642375444], [-3.909793712838912, 51.57472310534821], [-3.8841860590774244, 51.58534656509564], [-3.867075571866765, 51.60124569617309], [-3.861067167777803, 51.62]]]}, "properties": {"city": "Swansea", "lon": -3.94, "lat": 51.62, "jobs": 11, "junior": 0, "remote": 2, "high": 3, "salary": 29889, "remote_share": 18, "junior_share": 0, "skills": "ai, customer service, data", "jobs_color": "#2d5bd7", "junior_color": "#ff9d3f", "high_color": "#e6a817", "remote_color": "#0f9d58"}}]};
+const TOTALS = {"jobs": 3853, "junior": 165, "remote": 338, "high": 901, "salary": 35032};
+const el = id => document.getElementById(id);
+el('totals').innerHTML = '<b>'+TOTALS.jobs.toLocaleString()+'</b> mapped jobs · median £'+
+  TOTALS.salary.toLocaleString()+'<br>junior '+TOTALS.junior+' · remote '+
+  TOTALS.remote+' · high-wage '+TOTALS.high;
+
+const MODE_META = {
+  jobs:   {label:'All jobs',      light:'#e8ecf3', dark:'#5f7ba6'},
+  junior: {label:'Junior',        light:'#f2e4cd', dark:'#b57f35'},
+  high:   {label:'High wages £50k+', light:'#f0e8cf', dark:'#9c8434'},
+  remote: {label:'Remote',        light:'#ddeee5', dark:'#3f9d6e'},
+};
+const tempColor = t => t>=70?'#e0473a':t>=50?'#d98a1f':t>=30?'#2d6ac2':'#6b7a94';
+const MAX = {};
+['jobs','junior','high','remote'].forEach(k => {
+  MAX[k] = Math.max(...D.features.map(f => f.properties[k] || 0), 1);
+});
+const colExpr = m => ['interpolate', ['linear'], ['get', m],
+  0, MODE_META[m].light, MAX[m]*0.4, MODE_META[m].light, MAX[m], MODE_META[m].dark];
+// log(1+n) height scale: London (2,168) vs Manchester (204) reads as ~1.4x, not 10x
+const hExpr = m => ['*', ['/', ['ln', ['+', ['get', m], 1]], ['ln', MAX[m] + 1]], 2600];
+
+const map = new maplibregl.Map({
+  container: 'map',
+  style: 'https://tiles.openfreemap.org/styles/liberty',
+  center: [-2.5, 53.3], zoom: 5.2, pitch: 55, bearing: -12,
+  antialias: true,
+});
+map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+let mode = 'jobs';
+const popup = new maplibregl.Popup({closeButton:false, closeOnClick:false});
+
+map.on('load', () => {
+  map.addSource('cities', {type:'geojson', data: D});
+  // 2026-12-11 (owner): blue 3D blocks removed — donut pies carry the data now;
+  // the real map (with its own OSM buildings) is the background.
+  map.addLayer({
+    id:'city-label', type:'symbol', source:'cities',
+    layout:{
+      'text-field':['concat', ['get','city'], '  ', ['to-string', ['get', mode]]],
+      'text-font':['Noto Sans Regular'],
+      'text-size':12, 'text-offset':[0,-1.4], 'text-anchor':'bottom',
+      'text-allow-overlap':true, 'text-optional':true,
+    },
+    paint:{'text-color':'#12305e', 'text-halo-color':'#ffffff', 'text-halo-width':1.4},
+  });
+  updateLegend();
+
+
+  // ---- job-type donut markers (screen-facing, readable at any zoom) ----
+  const donutBox = document.createElement('div');
+  donutBox.innerHTML = '<label style="background:rgba(255,255,255,.94);border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer;display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="donutToggle" checked> job-type pies</label>';
+  map.getCanvas().parentElement.appendChild(donutBox);
+  donutBox.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:20';
+  drawDonuts();
+  el('donutToggle').onchange = e => {
+    D.features.forEach((f, i) => { markers[i].getElement().style.display = e.target.checked ? '' : 'none'; });
+  };
+
+  const p = new maplibregl.Popup({closeButton:false, closeOnClick:false});
+  map.on('mousemove', 'city-3d', e => {
+    const c = e.features[0].properties;
+    map.getCanvas().style.cursor = 'pointer';
+    p.setLngLat(e.lngLat).setHTML(
+      '<b>'+c.city+'</b><br>'+c.jobs.toLocaleString()+' jobs · median £'+
+      (c.salary||0).toLocaleString()+'<br><span style="color:#c25a00">junior '+c.junior+
+      '</span> · <span style="color:#0b7a43">remote '+c.remote+
+      '</span> · <span style="color:#a87908">£50k+ '+c.high+'</span>').addTo(map);
+  });
+  map.on('mouseleave', 'city-3d', () => p.remove());
+  map.on('click', 'city-3d', e => {
+    const c = e.features[0].properties;
+    map.flyTo({center:[c.lon, c.lat], zoom:8, pitch:60, duration:1200});
+  });
+});
+
+function updateLegend(){
+  el('scale').innerHTML =
+    '<span>0</span><span class="grad" style="background:linear-gradient(to right,'+
+    MODE_META[mode].light+','+MODE_META[mode].dark+')"></span><span>'+MAX[mode]+' '+
+    MODE_META[mode].label+' (log scale)</span>';
+}
+
+// ---- donut markers ----
+const SEG_COLORS = {remote:'#0f9d58', junior:'#ff9d3f', high:'#e6a817', base:'#9db2d4'};
+const markers = [];
+// ---- job weather report ----
+function cityTemp(c){
+  const vol = Math.min(c.jobs / MAX.jobs, 1) * 45;
+  const sal = Math.min((c.salary || 0) / 60000, 1) * 30;
+  const rem = Math.min(c.remote_share / 20, 1) * 15;
+  const jr  = Math.min(c.junior_share / 15, 1) * 10;
+  return Math.round(vol + sal + rem + jr);
+}
+function weatherIcon(t){
+  return t >= 70 ? '🔥 Hot' : t >= 50 ? '☀️ Bright' : t >= 30 ? '⛅ Fair' : '🌧️ Quiet';
+}
+function vsChip(cityPct, ukPct, invert){
+  const diff = cityPct - ukPct;
+  const good = invert ? diff < -1 : diff > 1;
+  const cls = Math.abs(diff) <= 1 ? 'same' : (good ? 'up' : 'down');
+  const arrow = diff > 1 ? '▲' : diff < -1 ? '▼' : '▬';
+  return `<span class="vs ${cls}">${arrow} ${Math.round(cityPct)}% vs UK ${Math.round(ukPct)}%</span>`;
+}
+function showReport(c){
+  const t = cityTemp(c);
+  const icon = weatherIcon(t);
+  const jPct = c.junior_share, rPct = c.remote_share;
+  const hPct = Math.round(c.high / Math.max(c.jobs,1) * 100);
+  const blurb = c.remote_share >= 15
+    ? `${c.city} is a remote-friendly market — ${c.remote} of its ${c.jobs} active postings are remote (${rPct}%), well suited to flexible applicants.`
+    : c.junior_share >= 10
+    ? `${c.city} skews junior-friendly: ${c.junior} entry-level openings — a good entry door for graduates and career switchers.`
+    : `${c.city} runs an experienced, on-site heavy market — ${c.jobs} active postings, median £${(c.salary||0).toLocaleString()}.`;
+  el('report').innerHTML =
+    `<span id="rclose" onclick="el('report').style.display='none'">✕</span>` +
+    `<canvas id="bigdonut" width="110" height="110"></canvas>` +
+    `<h2>${c.city}</h2><span class="chip" style="background:${tempColor(t)}">${icon} · ${t}</span>` +
+    `<table>` +
+    `<tr><td>Active postings</td><td>${c.jobs.toLocaleString()}${vsChip(c.jobs/TOTALS.jobs*100, 100/D.features.length)}</td></tr>` +
+    `<tr><td>Remote</td><td>${c.remote}${vsChip(rPct, TOTALS.remote/TOTALS.jobs*100)}</td></tr>` +
+    `<tr><td>Junior</td><td>${c.junior}${vsChip(jPct, TOTALS.junior/TOTALS.jobs*100)}</td></tr>` +
+    `<tr><td>£50k+ roles</td><td>${c.high}${vsChip(hPct, TOTALS.high/TOTALS.jobs*100)}</td></tr>` +
+    `<tr><td>Median salary</td><td>£${(c.salary||0).toLocaleString()}${vsChip((c.salary||0)/TOTALS.salary*100, 100)}</td></tr>` +
+    `</table>` +
+    `<div class="blurb">🌦️ <b>Job weather:</b> ${blurb}` +
+    ` Top skills: <b>${(c.skills||[]).join(', ')}</b>.</div>`;
+  el('report').style.display = 'block';
+  // enlarged donut
+  const cv = el('bigdonut'), ctx = cv.getContext('2d');
+  const CX = 55, R = 42, W = 20;
+  ctx.clearRect(0, 0, 110, 110);
+  const segs = [['remote', c.remote, '#0f9d58'], ['junior', c.junior, '#ff9d3f'], ['high', c.high, '#e6a817']];
+  const tot = Math.max(c.jobs, 1);
+  let start = -Math.PI/2;
+  ctx.beginPath(); ctx.arc(CX, CX, R - W/2, 0, 2*Math.PI);
+  ctx.strokeStyle = '#9db2d4'; ctx.lineWidth = W; ctx.stroke();
+  segs.forEach(([k, n, col]) => {
+    const f = Math.min(n/tot, 1);
+    if (f <= 0) return;
+    const end = start + f*2*Math.PI;
+    ctx.beginPath(); ctx.arc(CX, CX, R - W/2, start, end);
+    ctx.strokeStyle = col; ctx.lineWidth = W; ctx.stroke();
+    start = end;
+  });
+  ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 16px Segoe UI';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(c.jobs > 999 ? Math.round(c.jobs/100)/10 + 'k' : c.jobs, CX, CX);
+}
+
+function drawDonut(cv, c){
+  const ctx = cv.getContext('2d');
+  const C = 28;
+  const frac = (c[mode] || 0) / MAX[mode];
+  const R = 15 + Math.sqrt(frac) * 9;              // 15-24 px by selected metric
+  const W = 10;
+  ctx.clearRect(0, 0, 56, 56);
+  const segs = [
+    ['remote', c.remote, SEG_COLORS.remote],
+    ['junior', c.junior, SEG_COLORS.junior],
+    ['high',   c.high,   SEG_COLORS.high],
+  ];
+  const tot = Math.max(c.jobs, 1);
+  let start = -Math.PI/2;
+  // base ring first
+  ctx.beginPath(); ctx.arc(C, C, R - W/2, 0, 2*Math.PI);
+  ctx.strokeStyle = SEG_COLORS.base; ctx.lineWidth = W; ctx.stroke();
+  segs.forEach(([k, n, col]) => {
+    const f = Math.min(n/tot, 1);
+    if (f <= 0) return;
+    const end = start + f*2*Math.PI;
+    ctx.beginPath(); ctx.arc(C, C, R - W/2, start, end);
+    ctx.strokeStyle = col; ctx.lineWidth = (k === mode) ? W + 3 : W; ctx.stroke();
+    start = end;
+  });
+  // center value
+  ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 11px Segoe UI';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(c.jobs > 999 ? Math.round(c.jobs/100)/10 + 'k' : c.jobs, C, C);
+}
+
+function drawDonuts(){
+  D.features.forEach((f, i) => {
+    const c = f.properties;
+    if (!markers[i]) {
+      const elm = document.createElement('div');
+      elm.style.cssText = 'cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))';
+      elm.innerHTML = '<canvas width="56" height="56"></canvas>';
+      elm.title = c.city;
+      elm.onclick = () => { showReport(c); flyTo(c); };
+      markers[i] = new maplibregl.Marker({element: elm})
+        .setLngLat([c.lon, c.lat]).addTo(map);
+    }
+    drawDonut(markers[i].getElement().querySelector('canvas'), c);
+  });
+}
+
+function setMode(m){
+  mode = m;
+  map.setPaintProperty('city-label', 'text-field',
+    ['concat', ['get','city'], '  ', ['to-string', ['get', m]]]);
+  updateLegend(); rank(m); drawDonuts();
+}
+function rank(m){
+  const top = [...D.features].map(f=>f.properties).sort((a,b)=>b[m]-a[m]).slice(0,12);
+  el('rank').innerHTML = '<h2>Top cities · '+MODE_META[m].label+'</h2>' + top.map((c,i)=>
+    '<div class="rc" data-city="'+c.city+'"><b>'+(i+1)+'. '+c.city+'</b><span>'+c[m]+'</span></div>').join('');
+  el('rank').querySelectorAll('.rc').forEach(d => d.onclick = () => {
+    const c = D.features.find(f=>f.properties.city===d.dataset.city).properties;
+    map.flyTo({center:[c.lon, c.lat], zoom:8, pitch:60, duration:1200});
+  });
+}
+rank('jobs');
+
+document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#filters button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); setMode(b.dataset.m);
+});
+
+// click-to-fly
+function flyTo(c){
+  map.flyTo({center:[c.lon, c.lat], zoom: 7.5, pitch: 60, duration: 1200, essential: true});
+}
+</script>
+</body>
+</html>
