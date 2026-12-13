@@ -1,35 +1,34 @@
-# Market research - 2026-12-12
+# Market research - 2026-12-13
 
 Model: `nvidia/nemotron-3.5-lightning:free` (chain: free-first, paid fallback) · systems analysed: 10
 
 ## Similar systems
-
 | System | Stars | What it does | How ours differs |
-|--------|-------|--------------|------------------|
-| rishilahoti/ashby-job-scraper | 77 | Free job board: 850K+ open jobs from 23,000+ companies, pulled daily from their own career pages on 15 sources | Our RAG trust scorer adds verification, risk flags, and a 0‑100 trust badge with evidence citations per listing; this repo provides raw daily pulls without authenticity scoring. |
-| adgramigna/job-board-scraper | 47 | Scrapes job listings from popular job boards Greenhouse, Lever, Ashby, and Rippling | We deduplicate every listing and generate structured verdicts using a verifier model; this scraper delivers unprocessed feeds without deduplication or trust assessment. |
-| PhantomInsights/mexican-jobs-2018 | 31 | Reddit bots, web scraper and utility scripts used to perform EDA on thousands of job listings | Our privacy-first, fail-closed design and RAG evidence citation contrast with EDA scripts that expose no trust signals, user‑facing scores, or privacy safeguards. |
-| MDVR9980/Employment-Scam-Detection | 25 | Detects fraudulent job postings using NLP and Machine Learning with advanced text preprocessing | Our RAG verifier grounds each score in retrieved similar‑job evidence; this model uses NLP classification without retrieval‑based explanations or audit trails. |
-| Schlaflied/job-autopilot | 14 | AI-powered job application automation with GPT-4o, LinkedIn auto-connect, resume optimization, and cold email | We focus on trust verification for job seekers, not application automation; we prioritize authenticity and auditability over auto‑apply velocity and GPT‑4o integration. |
-| jimmytherat33/linkedin-hunter | 9 | AI-powered job scraping, scam detection, and batch auto-apply via Easy Apply | Our system provides a 0‑100 trust badge with explicit evidence citations per listing; this tool blends scraping with auto‑apply, lacking scored trust outputs or RAG grounding. |
-| hiteshjha24/Fake-internship-and-Scam-job-detection | 7 | Focuses on detecting fake internships and scam job postings | Our platform scales to 2,000–3,000 daily UK listings with a three‑tier learning loop (cheap label → verifier → student model); this repo targets detection without the cost‑optimized, retrieval‑augmented pipeline. |
-| zoro24515-png/saudi-jobs | 0 | Saudi jobs aggregator - live updates from trusted sources | Our UK‑focused RAG trust scorer operates under GDPR and privacy regulations; this aggregator targets KSA and lacks per‑listing risk scoring or evidence‑based verdicts. |
-| Xounder/JobFindr-app | 0 | Experimental harness exploring a self‑learning codebase for intelligent job search | Our production three‑tier model (DistilBERT student, teacher LLM, RAG verifier) aims for near‑zero serving cost at scale; this experimental harness lacks the economic pipeline, trust‑badge output, or retrieval augmentation. |
-| MBrilla/FreeNest | 0 | Aggregates 50+ trusted freelance platforms, job boards, and marketplaces into one searchable hub | We deduplicate daily UK listings with RAG‑augmented trust scoring; FreeNest provides a search hub without per‑listing authenticity scores, AI‑verifiable evidence, or a learning loop for continuous improvement. |
+|--------|------|--------------|------------------|
+| rishilahoti/ashby-job-scraper | 77 | Free job board: 850K+ open jobs from 23,000+ companies, pulled daily from 15 career pages | UK-focused RAG trust scoring with evidence citations; DistilBERT student model keeps serving costs near zero vs. pure scraping |
+| adgramigna/job-board-scraper | 48 | Scrapes listings from Greenhouse, Lever, Ashby, and Rippling | Our system adds RAG-verified trust scores and scam/ghost/spam risk flags absent in raw scrapers |
+| PhantomInsights/mexican-jobs-2018 | 31 | Utility scripts and bots for EDA on thousands of job listings from official sources | We transform similar analysis into daily verified trust scores with auditable RAG evidence for job seekers |
+| MDVR9980/Employment-Scam-Detection | 25 | NLP/ML-based fraud detection for job postings with advanced text preprocessing | Our RAG pattern grounds every verdict in retrieved real-job evidence, not just model-only classification |
+| Schlaflied/job-autopilot | 15 | AI-powered job application automation with GPT-4o, LinkedIn auto-connect, resume optimization | We focus on trust verification before application, not automation, protecting users from scams |
+| jimmytherat33/linkedin-hunter | 9 | AI-powered job scraping, scam detection, and batch auto-apply via Easy Apply | Our system scores every listing independently of apply flows, with UK-deduced risk patterns and RAG citations |
+| hiteshjha24/Fake-internship-and-Scam-job-detection | 7 | Detects fake internship and scam job postings | Extends detection to internships with explicit RAG evidence citations and a 0-100 trust badge format |
+| zoro24515-png/saudi-jobs | 0 | Saudi jobs aggregator – live updates from trusted sources | Our UK-focused RAG trust scorer and DistilBERT student model adapt to local market nuances and cost constraints |
+| Xounder/JobFindr-app | 0 | Self-learning harness engineering for an intelligent multi-source job platform | Our teacher-student pipeline explicitly decouples verification cost from scale, keeping serving costs near zero |
+| MBrilla/FreeNest | 0 | Aggregates 50+ trusted freelance platforms, job boards, and marketplaces into one searchable hub | We provide per-listing trust scores with evidence-backed explanations, not just aggregation |
 
 ## What they do better
-- **Multi‑source scraping at scale**: ashby-job-scraper demonstrates pulling 850K+ jobs from 15 sources, showing how to build broad coverage across diverse job boards.
-- **NLP/ML scam detection**: MDVR9980/Employment-Scam-Detection validates that ML can effectively flag fraudulent postings, a technique our RAG verifier can enhance with retrieval grounding.
-- **Cross‑platform aggregation**: FreeNest’s consolidation of 50+ platforms illustrates the value of unifying diverse job sources into one hub for wider discoverability.
-- **Self‑learning codebase architecture**: Xounder/JobFindr‑app demonstrates a self‑updating harness, aligning with our need for a sustainable student‑teacher loop that evolves with minimal overhead.
-- **Reddit/EDA data processing pipelines**: PhantomInsights/mexican-jobs-2018 provides utility scripts for exploratory analysis, useful for understanding market trends before scaling the verification system.
+- **Wide-multi-source scraping at scale** – proven ability to pull from 15+ job boards and freelance platforms, ensuring comprehensive market coverage.  
+- **NLP/ML scam detection pipelines** – established methodologies using TF-IDF, text preprocessing, and classification to flag fraudulent postings.  
+- **Aggregation from curated/trusted source lists** – filtering low-quality signals by relying on vetted platforms and reputable boards.  
+- **Daily freshness pulls (2K–3K listings/day)** – keeping job data timely, which is critical for dynamic markets and reducing ghost/stale listings.  
+- **User-facing trust badges/explanations** – precedent for visual, interpretable risk signaling that users can act on immediately.
 
 ## Feature ideas for us (ranked by impact for UK job seekers)
-1. **RAG‑grounded trust badges with citable evidence** – Users see not just a score but why, built from verified similar jobs, directly addressing uncertainty and fraud fear.
-2. **Three‑tier student‑teacher labeling pipeline** – Keeps serving costs near zero as volume grows, ensuring the platform remains free or low‑cost for UK seekers.
-3. **GDPR‑compliant, privacy‑scrubbed UK aggregation** – Scrubs contact info, stores only essentials, and respects local data laws, building user trust from day one.
-4. **Real‑time ghost/scam/spam flags with plain‑English explanations** – Immediate risk signals help seekers avoid wasted applications and financial harm.
-5. **Integration with UK public‑sector & ATS feeds** – Captures civil service, NHS, and corporate roles often missed by commercial boards, widening legitimate options.
+1. **Evidence-backed trust badge with RAG citations** – directly answers the seeker’s core question “Is this job real?” with auditable proof, differentiating from vague “safe/risk” tags.  
+2. **Daily deduplicated feed with real-time scam/ghost spam flags** – UK jobs move fast; freshness prevents stale scams from circulating, and dedup ensures each listing is counted once.  
+3. **DistilBERT student model for zero-cost daily scoring at 2K–3K volume** – sustains the platform’s economics by replacing expensive teacher LLM calls while maintaining scoring accuracy on new listings.  
+4. **Similarity-based dedup + ghost‑job detection** – uses the same RAG retrieval mechanism to identify and filter repeated or fraudulent posts, improving signal‑to‑noise ratio.  
+5. **Sector-specific risk patterns (e.g., remote-work, graduate, freelance)** – tailors trust signals to the distinct scam vectors UK seekers face in popular role categories, increasing relevance and trust.
 
 ## Lesson for our AI loop
-The market scan reveals that most competing tools either scrape raw feeds or offer simple scam flags without retrieval‑augmented evidence; our teacher‑student pipeline must therefore train DistilBERT to preserve the RAG citation logic, not just verdicts, so the student model sustains near‑zero cost while maintaining auditable trust scores.
+The market scan shows that many open‑source tools detect scams but lack evidence‑grounded RAG citations and cost‑efficient daily production pipelines; our teacher‑student loop must prioritize retrieval quality over model complexity, ensuring the DistilBERT student retains trust‑scoring accuracy on the daily churn of new UK listings without increasing serving costs.
