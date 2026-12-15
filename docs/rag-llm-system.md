@@ -45,6 +45,8 @@ Guards: **≤1,000 teacher calls/run**; JSON-mode enforced (`response_format=jso
 | Cold start | 90–100 s first hit | boot warm-up call absorbs model + index load |
 | Z.ai burst limit | ~130 calls/25 min → 429 (clears ≈2.5 h) | drives the off-peak cron + brake |
 | Teacher call | 2.9 s @ low effort | vs 3.3 s glm-5.4 |
+| **Honest time-separated backtest (2026-12-11)** | **FAILED — F1-macro 0.181** vs teacher | student memorised its own labels (self-consistency ≠ accuracy); `tag_job` stays **beta/free** until a relabelled retrain passes |
+| **Golden teacher slice** | 4,923 → ~14.7k rows (vocab-constrained labels) | fixed eval standard; corpus = 11,795 jobs so the 40k target is unreachable; relabel resumes via the Z.ai quota watchdog (Mondays) |
 
 ## Teacher → student loop
 
@@ -103,7 +105,8 @@ already call `tag_job` through the public server.
 
 ## Known limits & next
 
-- Lite-tier plan quota may throttle a full 1,000-call burst → some verdicts silently fall back; levers ready (Standard top-up swap, or the OpenRouter flag).
+- Lite-tier plan quota may throttle a full 1,000-call burst → some verdicts silently fall back; levers ready (Standard top-up swap, or the OpenRouter flag). A **daily Z.ai quota watchdog** (probe + held-job resume, Mondays 22:23 UTC) now guards the relabel pipeline.
+- **Before charging for `tag_job`**: relabel → retrain → re-run the honest time-separated backtest (pass rule F1-macro ≥ 0.70). Ranked next actions with cost/time estimates: `docs/uk-job-hunter-redesign/14-SYSTEM-OVERVIEW.md` §8.4.
 - Cold-start latency → ONNX-int8 student export + embedding cache queued.
 - Weekly design-repo update (this doc + progress log) ships every Monday 07:30 UTC.
 
