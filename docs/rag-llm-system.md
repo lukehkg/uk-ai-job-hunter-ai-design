@@ -103,9 +103,37 @@ already call `tag_job` through the public server.
 - **Cold reality**: free-CPU proxy kills idle connections ≈100 s; the Space is kept warm by the probe schedule, and ONNX-int8 export is queued for the student.
 - **Key rotation lesson (2026-11-30)**: Z.ai key *type* decides billing on every endpoint — a Coding Plan key serves all three surfaces on plan quota; Standard keys need account balance (error 1113 = "no resource package", not a broken key).
 
+## AI assistant — grounded market chat (live, Dec 2026)
+
+`https://jobs.ai-daily.uk/#/ask` is a retrieval-augmented chat over the same
+pool the trust pipeline guards. Same architecture, different question:
+
+| | AI alone | With our RAG (this chat) |
+|---|---|---|
+| Facts | training data — months old, generic | our collected UK postings, refreshed every 2 days |
+| Counts / salaries | invented or "no current data" | real numbers from matched rows |
+| Job links | hallucinated URLs | rendered from retrieved rows — fabrication impossible |
+| Scam safety | none | flagged postings filtered before the model sees them |
+
+Pipeline per question: **(1)** the member's sentence is translated into a
+search plan (strict JSON: terms, filters, or one clarifying question),
+**(2)** the pool is searched (BM25, scam rows filtered first),
+**(3)** the answer is written strictly from the retrieved rows + pool facts,
+citing jobs as links. Limits are explicit: UK pool only, refreshed every
+2 days, 20 questions/day/IP, refusal when the data can't support the answer.
+
+The page itself teaches the mechanism — a "why the answers stay real" table
+and a five-step worked example (translate → retrieve → filter fakes →
+grounded answer → decide) sit on `#/ask` below the chat.
+
+Quality gate: 6 deterministic golden cases (search, stats, refusal, clarify,
+per-IP cap, scam exclusion) wired into the RAG quality-gate workflow, plus a
+live mode that checks real answers cite only retrieved jobs.
+
 ## Known limits & next
 
 - Lite-tier plan quota may throttle a full 1,000-call burst → some verdicts silently fall back; levers ready (Standard top-up swap, or the OpenRouter flag). A **daily Z.ai quota watchdog** (probe + held-job resume, Mondays 22:23 UTC) now guards the relabel pipeline.
+- **The market chat answers from a corpus that is mostly student-tagged.** Per-label thresholds + confidence escalation are built (flag off) and the honest golden-slice gate is the arbiter — the chat labels are therefore marked *indicative* until a promoted retrain passes the teacher-agreement gate.
 - **Before charging for `tag_job`**: relabel → retrain → re-run the honest time-separated backtest (pass rule F1-macro ≥ 0.70). Ranked next actions with cost/time estimates: `docs/uk-job-hunter-redesign/14-SYSTEM-OVERVIEW.md` §8.4.
 - Cold-start latency → ONNX-int8 student export + embedding cache queued.
 - Weekly design-repo update (this doc + progress log) ships every Monday 07:30 UTC.
