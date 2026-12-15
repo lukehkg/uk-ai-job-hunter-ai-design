@@ -51,6 +51,7 @@ promoted model.
 | Surface | URL | Auth |
 |---|---|---|
 | Web app | https://jobs.ai-daily.uk | none |
+| **Ask the market (chat)** | https://jobs.ai-daily.uk/#/ask | none — 20 questions/day |
 | MCP server (5 tools) | `https://api01.ai-daily.uk/mcp` | read tools open |
 | REST: tag a job | `POST …/api/v1/product/tag-job` | `X-API-Key` |
 | REST: trust score | `POST …/api/v1/product/score` | `X-API-Key` |
