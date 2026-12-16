@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobGuard — install guide</title>
+<style>
+ body { font-family: system-ui, sans-serif; background: #8b85c1; margin: 0; padding: 2rem; }
+ .wrap { max-width: 760px; margin: 0 auto; }
+ h1 { color: #fff; letter-spacing: 1px; }
+ h2 { color: #2f2a5e; margin-top: 2rem; }
+ .card { background: #fff; border-radius: 12px; padding: 1.2rem 1.4rem; margin-top: 1rem; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+ .btn { display: inline-block; background: #2f2a5e; color: #fff; padding: .7rem 1.3rem; border-radius: 8px; text-decoration: none; font-weight: 700; }
+ .step { display: flex; gap: .9rem; margin: .8rem 0; }
+ .num { background: #2f2a5e; color: #fff; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+ code { background: #eeedf6; padding: 2px 6px; border-radius: 4px; }
+ form input { padding: .6rem; border: 1px solid #ccc; border-radius: 6px; width: 60%; }
+ form button { padding: .6rem 1rem; border: 0; border-radius: 6px; background: #8b85c1; color: #fff; font-weight: 700; cursor: pointer; }
+ #out { margin-top: .6rem; font-size: .85rem; word-break: break-all; }
+ ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>JobGuard</h1>
+ <p style="color:#fff;font-size:1.05rem">See scam &amp; ghost-job badges while you browse UK job boards — powered by the UK AI Job Hunter trust models.</p>
+
+ <div class="card">
+  <h2 style="margin-top:0">1 · Download</h2>
+  <a class="btn" href="https://github.com/lukehkg/uk-ai-job-hunter-ai-design/releases/latest" target="_blank" rel="noopener">Download JobGuard (zip)</a>
+  <p style="font-size:.85rem;color:#555;margin-top:.5rem">Chrome, Edge and other Chromium browsers. Firefox port in progress.</p>
+ </div>
+
+ <div class="card">
+  <h2 style="margin-top:0">2 · Install (2 minutes)</h2>
+  <div class="step"><div class="num">1</div><div>Unzip the downloaded file into a folder you will keep (e.g. <code>Documents/JobGuard</code>).</div></div>
+  <div class="step"><div class="num">2</div><div>Open <code>chrome://extensions</code> in your browser (works in Chrome and Edge).</div></div>
+  <div class="step"><div class="num">3</div><div>Turn on <b>Developer mode</b> (top right).</div></div>
+  <div class="step"><div class="num">4</div><div>Click <b>Load unpacked</b> and select the unzipped folder.</div></div>
+  <div class="step"><div class="num">5</div><div>Click the puzzle-piece icon and <b>pin JobGuard</b> so it stays visible.</div></div>
+ </div>
+
+ <div class="card">
+  <h2 style="margin-top:0">3 · Activate your free key</h2>
+  <p>JobGuard scores 100 page-checks per day on a free trial key (30 days). Enter your email to get one instantly — the key appears below and in your dashboard on <a href="https://jobs.ai-daily.uk/#/mcp" target="_blank" rel="noopener">jobs.ai-daily.uk/#/mcp</a>.</p>
+  <form id="reg">
+   <input id="email" type="email" placeholder="you@example.com" required>
+   <button type="submit">Get my key</button>
+  </form>
+  <div id="out"></div>
+ </div>
+
+ <div class="card">
+  <h2 style="margin-top:0">4 · Use it</h2>
+  <p>Open <a href="https://www.indeed.com" target="_blank" rel="noopener">Indeed</a>, <a href="https://reed.co.uk" target="_blank" rel="noopener">Reed</a> or <a href="https://www.glassdoor.co.uk" target="_blank" rel="noopener">Glassdoor</a> and search for jobs. Every listing gets a badge:</p>
+  <ul>
+   <li style="color:#16a34a"><b>ok</b> — passed all checks</li>
+   <li style="color:#d97706"><b>suspicious</b> — one or more risk markers (aged posting, contact-only ad, high-risk wording)</li>
+   <li style="color:#dc2626"><b>high scam / ghost risk</b> — multiple markers or model-detected dead listing</li>
+  </ul>
+  <p style="font-size:.9rem;color:#555">Click a badge to see the reasons. Numbers and removed-listing examples: <a href="https://jobs.ai-daily.uk/#/transparency" target="_blank" rel="noopener">transparency page</a>.</p>
+ </div>
+
+ <div class="card">
+  <h2 style="margin-top:0">Privacy</h2>
+  <p style="font-size:.9rem;color:#555">Only the text of job listings you are viewing is sent to our scoring API — never your browsing history, credentials, or the full page. Verdicts are cached in your browser for 24 hours. We score 100 page-checks/day per free key; counters reset daily.</p>
+ </div>
+
+ <p style="color:#eee;font-size:.8rem;margin-top:1.5rem">UK AI Job Hunter · <a style="color:#fff" href="https://jobs.ai-daily.uk" target="_blank" rel="noopener">jobs.ai-daily.uk</a></p>
+</div>
+<script>
+document.getElementById('reg').addEventListener('submit', async (e) => {
+ e.preventDefault();
+ const email = document.getElementById('email').value.trim();
+ const out = document.getElementById('out');
+ out.textContent = 'Requesting key…';
+ try {
+  const r = await fetch('https://jobs.ai-daily.uk/api/v1/register', {
+   method: 'POST', headers: { 'Content-Type': 'application/json' },
+   body: JSON.stringify({ email })
+  });
+  const d = await r.json();
+  if (r.ok && d.key) {
+   out.innerHTML = 'Your key (copy it into the JobGuard popup): <code>' + d.key + '</code> — ' + d.daily_limit + ' calls/day for ' + d.trial_days + ' days. Shown only once.';
+  } else {
+   out.textContent = 'Registration failed (' + r.status + '). Try again later.';
+  }
+ } catch (err) {
+  out.textContent = 'Network error: ' + err.message;
+ }
+});
+</script>
+</body>
+</html>
