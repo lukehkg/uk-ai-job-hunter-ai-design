@@ -1,0 +1,31 @@
+{
+  "sites": [
+    {
+      "match": "indeed.com",
+      "card": "div.job_seen_beacon, div.jobCardWrapper",
+      "title": "h2.jobTitle, [data-testid='jobTitle']",
+      "company": "[data-testid='company-name'], .companyName",
+      "location": "[data-testid='text-location'], .companyLocation",
+      "link": "a[href*='/viewjob'], a[href*='/rc/clk']",
+      "desc": "div.job-snippet, [data-testid='belowJobSnippet']"
+    },
+    {
+      "match": "reed.co.uk",
+      "card": "article.job-card, div.job-details",
+      "title": "a.job-card-title, h2.title a, [data-qa='job-title']",
+      "company": ".job-card-company, .employer",
+      "location": ".job-card-location, .location",
+      "link": "a.job-card-title, h2.title a, a[href*='/job/']",
+      "desc": ".job-card-description, .description"
+    },
+    {
+      "match": "glassdoor",
+      "card": "li[data-test='jobListing'], div[role='listitem']",
+      "title": "a[data-test='job-link'], h3.jobTitle",
+      "company": "[data-test='employer-name'], .employer-name",
+      "location": "[data-test='job-location'], .loc",
+      "link": "a[data-test='job-link'], a[href*='/job-listing/']",
+      "desc": "div.jobDescription"
+    }
+  ]
+}
