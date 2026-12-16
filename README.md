@@ -19,6 +19,7 @@
 | [`/#/how-it-works`](https://jobs.ai-daily.uk/#/how-it-works) | **5-step isometric explainer** with a live pipeline-numbers banner |
 | [`/#/transparency`](https://jobs.ai-daily.uk/#/transparency) | **Flagged-jobs stats**: 10,903 checked / 60 flagged, real flagged listings with evidence badges, 8-week trend |
 | [`/#/ask`](https://jobs.ai-daily.uk/#/ask) | Market chat (grounded, free chain) |
+| [`/#/extension`](https://jobs.ai-daily.uk/#/extension) | **JobGuard browser extension**: download zip (served same-origin), 2-min install, instant trial-key form, verdict-pill legend with a live-output demo |
 
 ## The numbers
 
@@ -72,6 +73,16 @@ golden slice.
 
 **Free trial keys:** 100 calls/day for 30 days — instant self-serve
 registration, or use the form on [the MCP guide page](https://jobs.ai-daily.uk/#/mcp).
+
+The **JobGuard browser extension** (scam/ghost verdict pills on any job board;
+auto-badges Indeed/Reed/Glassdoor, hover-to-check elsewhere) downloads from the
+site itself and registers its key in-page:
+[extension guide](https://jobs.ai-daily.uk/#/extension) ·
+[download](https://jobs.ai-daily.uk/downloads/JobGuard-0.1.4.zip).
+The extension's remote selector config lives at
+[`extension/sites.json`](extension/sites.json) in this repo — selector fixes
+ship daily without an extension update.
+
 Claude: Settings → Connectors → add custom connector → paste the MCP URL.
 
 ## Docs
