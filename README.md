@@ -53,6 +53,18 @@ flowchart LR
 
 **[JobGuard — UK job scam & ghost checker](https://chromewebstore.google.com/detail/jobguard-%E2%80%94-uk-job-scam-gh/mjbjflljmloegenkoejhelalkjplflnn)**
 
+## Product tour — every feature, live
+
+| Feature | What you see |
+|---|---|
+| **Home — live market** | ![Home](docs/screenshots/feature-landing.png) |
+| **Market — live UK jobs map** | ![Market map](docs/screenshots/feature-market.png) |
+| **Ask — grounded RAG chat** | ![Ask](docs/screenshots/feature-ask.png) |
+| **MCP server & API** | ![MCP](docs/screenshots/feature-mcp.png) |
+| **JobGuard extension** | ![Extension](docs/screenshots/feature-extension.png) |
+| **How it works — pipeline** | ![How it works](docs/screenshots/feature-how-it-works.png) |
+| **Transparency — what we flagged** | ![Transparency](docs/screenshots/feature-transparency.png) |
+
 ## How the system works & what each part gives you
 
 | Component | What it is (plain English) | Benefit |
