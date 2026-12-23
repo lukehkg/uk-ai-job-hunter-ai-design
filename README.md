@@ -51,7 +51,7 @@ flowchart LR
 
 ![JobGuard on the Chrome Web Store](docs/screenshots/jobguard-webstore.png)
 
-**JobGuard — UK job scam & ghost checker**:
+**[JobGuard — UK job scam & ghost checker](https://chromewebstore.google.com/detail/jobguard-%E2%80%94-uk-job-scam-gh/mjbjflljmloegenkoejhelalkjplflnn)**
 
 ## How the system works & what each part gives you
 
