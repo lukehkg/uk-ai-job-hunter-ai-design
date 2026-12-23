@@ -1,71 +1,116 @@
-# UK AI Job Hunter — AI trust & matching for UK jobs
+# UK AI Job Hunter — How We Built an AI Job Platform (Plain-English Guide)
 
-> Every UK job listing, scored for scam / ghost / spam risk with **cited
-> evidence**, matched to your CV, and served through an API and MCP server
-> that other AI agents can call. Serving cost ≈ **$0**.
+> A non-technical overview of the system: how it makes RAG, why we need RAG, and how it
+> was built end-to-end with AI coding agents across two AI model platforms.
 
-**Live:** web [`jobs.ai-daily.uk`](https://jobs.ai-daily.uk) · MCP
-[`api01.ai-daily.uk/mcp`](https://api01.ai-daily.uk/mcp) · health
-[`api01.ai-daily.uk/healthz`](https://api01.ai-daily.uk/healthz)
+## System architecture
 
-![Landing](docs/screenshots/landing.png)
+```mermaid
+flowchart LR
+    subgraph COLLECT["📥 Daily Collection"]
+        API["Public Job APIs"]
+        SCR["Web Scrapers"]
+    end
 
-## The numbers
+    subgraph CORE["🧠 AI Core"]
+        DEDUP["Dedup &<br/>Risk Engine"]
+        RAG["RAG Pipeline<br/>Retriever + Embeddings"]
+        TEACHER["LLM Teacher<br/>(Z.ai GLM)"]
+        STUDENT["Student Models<br/>(DistilBERT · Ghost Predictor<br/>0.98 precision)"]
+        GATE{"🛡 Golden Gate<br/>20/20 test cases"}
+    end
 
-| | |
+    subgraph SERVE["🚀 Serving Layer"]
+        API2["Production API<br/>jobs.ai-daily.uk"]
+        MCP["MCP Server<br/>5 AI tools"]
+    end
+
+    subgraph USERS["👥 Users"]
+        WEB["Website &<br/>AI Chat"]
+        EXT["Chrome Extension<br/>(JobGuard)<br/>Safe / Risky / High-risk"]
+    end
+
+    LOOP["🔁 Learning Loop:<br/>traffic → labeled examples →<br/>student retraining → gate → promote"]
+
+    API --> DEDUP
+    SCR --> DEDUP
+    DEDUP --> RAG
+    RAG --> TEACHER
+    TEACHER -->|weak labels| STUDENT
+    STUDENT --> GATE
+    GATE -->|pass: promote| API2
+    API2 --> MCP
+    API2 --> WEB
+    API2 --> EXT
+    WEB -.-> LOOP
+    EXT -.-> LOOP
+    LOOP -.-> STUDENT
+```
+
+## Live on the Chrome Web Store
+
+![JobGuard on the Chrome Web Store](docs/screenshots/jobguard-webstore.png)
+
+**JobGuard — UK job scam & ghost checker**:
+
+## How the system works & what each part gives you
+
+| Component | What it is (plain English) | Benefit |
+|---|---|---|
+| **Daily collection pipeline** | Every day, job listings are pulled automatically from public job APIs and web scrapers | Always-fresh UK job data, no manual work — multiple runs/day, fully automated |
+| **Dedup & risk engine** | Removes duplicate listings and checks each for scam / "ghost job" signs | You only see real, unique jobs — scam protection built in |
+| **RAG (Retrieval-Augmented Generation)** | Before answering, the AI first *retrieves* matching jobs from our own database, then answers grounded in those listings with links | Answers cite real jobs instead of making things up — trustworthy results |
+| **Golden gate** | ~20 fixed real-world test cases (known scams, genuine jobs, edge cases); a change ships only at 20/20 | Quality is proven before release, never guessed — no bad model reaches users |
+| **Student models** | Small, cheap local models (DistilBERT tagger; ghost predictor at 0.98 precision) trained on the big "teacher" model's examples | Routine work costs ~nothing; expensive AI only used for hard cases |
+| **Token estimation** | We measured the project's AI "context" footprint (~215k tokens) and budget each session's model choice around it | AI coding sessions never run out of memory mid-task; efficient, predictable costs |
+| **Smart summary (PROGRESS.md)** | One living document: what's done, what's next, what broke — read by every AI session first | Continuous weeks-long development across sessions, like a perfect team handover |
+| **MCP server** | 5 tools exposed via Model Context Protocol | Any AI assistant (Claude, etc.) can search jobs, score risk, fetch stats directly |
+| **Trial API keys** | Self-serve registration with daily quotas | Partners can try the platform instantly, no sales call |
+
+## How it was built with AI coding
+
+| Method | What I did | Benefit |
+|---|---|---|
+| **AI coding agents** | Directed AI coding tools (Cline / Roo Code / Claude Code) to write, test and deploy the code | Built far faster than hand-coding, at near-zero developer cost |
+| **Two AI platforms** | **OpenRouter** (free models for daily agent runs) + **Z.ai GLM** (teacher model for job-risk judgment) | Best model for each job; running costs kept close to $0 |
+| **Structured docs** | CORE.md, PROGRESS.md, phase plans guide every AI session | Any AI model can resume work instantly — no knowledge lost between sessions |
+
+## 🧩 AI models powering the JobGuard Chrome extension
+
+| Model | Role in the extension | Benefit |
+|---|---|---|
+| **Ghost predictor** (student model, TF-IDF + logistic regression, 0.98 precision) | Scores each listing for "ghost job" / dead-posting probability | Warns you before you apply to a listing that's likely dead or fake |
+| **Scam keyword & rule engine** (deterministic) | Instant checks for classic scam patterns (fees, contact-only listings, too-good claims) | Zero-latency red flags, works even before the model responds |
+| **DistilBERT job-tagger** (student model) | Understands what kind of job each listing is | Better matching and context for the risk verdict |
+| **Z.ai GLM teacher** (large LLM, escalation only) | Reviews only uncertain or high-risk cases flagged by the students | Big-model judgment where it matters — without slowing down or costing on every page |
+| **Golden gate evaluation** | All model updates pass the 20/20 test suite before reaching the extension | Badge verdicts you can trust stay trustworthy |
+
+## Business value
+
+| Value | Why it matters |
 |---|---|
-| Listings scored daily | ~11,000 deduplicated UK jobs |
-| Adversarial trust gate (live) | **20/20** — clean, scam, must-abstain and regression cases |
-| Trust verdict latency | 3–5 s, evidence cited |
-| Student tagger (DistilBERT, 276 labels) | **F1-macro 0.7222 · FPR 0.18 %** on 33,937 held-out rows — **promoted** |
-| Serving cost | **≈ $0** (free-CPU inference; teacher only escalates) |
-
-![Results](docs/screenshots/results.png)
-
-## How the RAG trust scoring works (60 seconds)
-
-1. **Retrieve before judging** — for each listing the system searches its own
-   archive: same-company history (180 days, BM25), duplicate detection
-   (embedding cosine), cross-agency copies (14 days). The corpus is the
-   model's memory.
-2. **One structured call** — the teacher sees the job + a ≤10-chunk evidence
-   block and must answer strict JSON: 5 risk booleans, a 0–100 score, up to 3
-   evidence citations. No prose, no vibes.
-3. **Cascade, cheapest first** — rules → Z.ai GLM teacher → OpenRouter backup
-   → deterministic floor. The API never hard-fails.
-4. **Verdicts are indicators** — they prove what the archive shows (recurrence,
-   wording), never what a listing claims.
-
-## Teacher → student: the model that trains itself cheaper
-
-The teacher's verdicts are **weak labels, not truth**: quality-gated, then used
-to train a small student (DistilBERT, 276 skill/role labels) on 169,682 job
-rows. A student is promoted only when it clears hard gates on held-out data
-(F1-macro ≥ 0.70, FPR ≤ 0.10, confidence ≥ 0.50) — **cleared Dec 10
-(F1-macro 0.7222)** — after which it tags every new job for $0 and the teacher
-drops back to escalation-only duty. A weaker run can never overwrite a better
-promoted model.
+| **Faster job discovery** | Warm searches answer in seconds from our own index |
+| **Scam protection** | Ghost-job predictor (0.98 precision) + extension badges protect job-seekers |
+| **Near-zero running costs** | Student models + free-model tiers keep compute bills minimal |
+| **Self-improving system** | Daily traffic feeds the learning loop — the platform gets smarter every week |
+| **Multiple revenue surfaces** | Website, MCP API access, trial keys, and a Chrome Web Store product |
 
 ## Use it
 
 | Surface | URL | Auth |
 |---|---|---|
 | Web app | https://jobs.ai-daily.uk | none |
-| **Ask the market (chat)** | https://jobs.ai-daily.uk/#/ask | none — 20 questions/day |
+| Ask the market (chat) | https://jobs.ai-daily.uk/#/ask | none — 20 questions/day |
 | MCP server (5 tools) | `https://api01.ai-daily.uk/mcp` | read tools open |
-| REST: tag a job | `POST …/api/v1/product/tag-job` | `X-API-Key` |
-| REST: trust score | `POST …/api/v1/product/score` | `X-API-Key` |
-
-Free trial keys: 25 calls/day, self-serve registration rolling out. Claude:
-Settings → Connectors → add custom connector → paste the MCP URL.
+| REST: tag a job | `POST /api/v1/product/tag-job` | `X-API-Key` |
+| REST: trust score | `POST /api/v1/product/score` | `X-API-Key` |
+| Chrome extension | [Chrome Web Store](https://chromewebstore.google.com/detail/jobguard-%E2%80%94-uk-job-scam-gh/mjbjflljmloegenkoejhelalkjplflnn) | none |
 
 ## Docs
 
 - [`docs/core-summary.md`](docs/core-summary.md) — the whole system, one page
-- [`docs/rag-llm-system.md`](docs/rag-llm-system.md) — RAG pipeline, teacher
-  cascade, measured performance
+- [`docs/rag-llm-system.md`](docs/rag-llm-system.md) — RAG pipeline, teacher cascade, measured performance
 - [`docs/progress-log.md`](docs/progress-log.md) — weekly live-metric reviews
-  (older entries in [`docs/progress-archive.md`](docs/progress-archive.md))
 
 ## Contact
 
